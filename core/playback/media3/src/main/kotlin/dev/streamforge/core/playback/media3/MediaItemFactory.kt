@@ -47,6 +47,7 @@ class MediaItemFactory(private val clearKeys: ClearKeyRegistry) {
             )
         when (spec.drm.scheme) {
             DrmScheme.NONE -> Unit
+
             DrmScheme.WIDEVINE -> builder.setDrmConfiguration(
                 MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID)
                     .setLicenseUri(spec.drm.licenseUrl)
@@ -55,6 +56,7 @@ class MediaItemFactory(private val clearKeys: ClearKeyRegistry) {
                     .setKeySetId(offlineKeySetId)
                     .build(),
             )
+
             DrmScheme.CLEARKEY -> {
                 clearKeys.register(spec.contentId, clearKeyJson(spec.drm.clearKeys))
                 builder.setDrmConfiguration(MediaItem.DrmConfiguration.Builder(C.CLEARKEY_UUID).build())

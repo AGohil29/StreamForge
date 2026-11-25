@@ -32,7 +32,10 @@ internal fun TitleSummaryDto.toEntity(now: Long) = TitleEntity(
 )
 
 internal fun TitleDetailsDto.toEntity(now: Long) = summary.toEntity(now).copy(
-    synopsis = synopsis, cast = cast.joinToString("\u001F"), attribution = attribution, detailsFetchedAt = now,
+    synopsis = synopsis,
+    cast = cast.joinToString("\u001F"),
+    attribution = attribution,
+    detailsFetchedAt = now,
 )
 
 internal fun TitleDetailsDto.toEpisodeEntities(): List<EpisodeEntity> = seasons.flatMap { s ->
@@ -70,7 +73,11 @@ internal fun ProfileDto.toEntity(position: Int) = ProfileEntity(
 )
 
 internal fun ProfileEntity.toModel() = Profile(
-    id = id, name = name, avatarSeed = avatarSeed, isKids = isKids, maxMaturityRank = maxMaturityRank,
+    id = id,
+    name = name,
+    avatarSeed = avatarSeed,
+    isKids = isKids,
+    maxMaturityRank = maxMaturityRank,
     preferences = ProfilePreferences(audioLanguage, subtitleLanguage, subtitlesEnabled, autoplayNext, cellularDataSaver),
 )
 

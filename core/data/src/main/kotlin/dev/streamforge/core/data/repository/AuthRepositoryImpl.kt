@@ -19,15 +19,15 @@ import dev.streamforge.core.network.dto.LoginRequestDto
 import dev.streamforge.core.network.dto.LogoutRequestDto
 import dev.streamforge.core.security.SessionTokens
 import dev.streamforge.core.security.TokenStore
-import java.util.Optional
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import java.util.Optional
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
@@ -66,6 +66,7 @@ class AuthRepositoryImpl @Inject constructor(
         val result = apiCall { api.login(LoginRequestDto(email.trim().lowercase(), password)) }
         return when (result) {
             is DataResult.Failure -> result
+
             is DataResult.Success -> {
                 val dto = result.value
                 tokenStore.save(

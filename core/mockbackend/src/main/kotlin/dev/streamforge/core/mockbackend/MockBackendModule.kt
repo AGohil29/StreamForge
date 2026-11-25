@@ -13,17 +13,16 @@ import dev.streamforge.core.domain.repository.DevControls
 import dev.streamforge.core.domain.repository.MediaFaultConfig
 import dev.streamforge.core.network.auth.TokenRefresher
 import dev.streamforge.core.network.di.BackendInterceptor
-import java.io.File
-import java.util.concurrent.atomic.AtomicInteger
-import javax.inject.Inject
-import javax.inject.Provider
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
-
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+import javax.inject.Inject
+import javax.inject.Provider
+import javax.inject.Singleton
 
 @Singleton
 class MockDevControls @Inject constructor(

@@ -7,10 +7,6 @@ import dev.streamforge.core.network.auth.SessionEventBus
 import dev.streamforge.core.network.auth.TokenRefresher
 import dev.streamforge.core.security.SessionTokens
 import dev.streamforge.core.security.TokenStore
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -28,6 +24,10 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Interview question #6: "How do you handle concurrent token refresh?"
@@ -38,14 +38,19 @@ class TokenRefreshConcurrencyTest {
 
     private val server = MockWebServer()
     private val refreshCalls = AtomicInteger()
+
     @Volatile private var validToken = "access-1"
 
     private class InMemoryStore(initial: SessionTokens?) : TokenStore {
         val state = MutableStateFlow(initial)
         override val tokens: Flow<SessionTokens?> = state
         override suspend fun current() = state.value
-        override suspend fun save(tokens: SessionTokens) { state.value = tokens }
-        override suspend fun clear() { state.value = null }
+        override suspend fun save(tokens: SessionTokens) {
+            state.value = tokens
+        }
+        override suspend fun clear() {
+            state.value = null
+        }
     }
 
     private val clock = object : Clock {
@@ -68,7 +73,9 @@ class TokenRefreshConcurrencyTest {
                             """{"access_token":"access-2","refresh_token":"refresh-2","expires_in":900,"account":{"id":"acc","email":"e@x.io","display_name":"E"}}""",
                         ).build()
                     }
+
                     request.headers["Authorization"] == "Bearer $validToken" -> MockResponse.Builder().code(200).body("{}").build()
+
                     else -> MockResponse.Builder().code(401).body("""{"error":{"code":"TOKEN_EXPIRED","message":"expired"}}""").build()
                 }
             }
@@ -127,7 +134,14 @@ class TokenRefreshConcurrencyTest {
         val events = SessionEventBus()
         var expired = false
         val job = Thread {
-            runBlocking { kotlinx.coroutines.withTimeoutOrNull(5_000) { events.sessionExpired.collect { expired = true; throw kotlinx.coroutines.CancellationException() } } }
+            runBlocking {
+                kotlinx.coroutines.withTimeoutOrNull(5_000) {
+                    events.sessionExpired.collect {
+                        expired = true
+                        throw kotlinx.coroutines.CancellationException()
+                    }
+                }
+            }
         }.apply { start() }
         Thread.sleep(100)
         val (client, _) = buildClient(store, events)
@@ -155,7 +169,9 @@ class InterceptorBackendRefreshTest {
                     refreshes++
                     200 to """{"access_token":"a2","refresh_token":"r2","expires_in":900,"account":{"id":"acc","email":"e@x.io","display_name":"E"}}"""
                 }
+
                 req.header("Authorization") == "Bearer $valid" -> 200 to "{}"
+
                 else -> 401 to "{}"
             }
             okhttp3.Response.Builder().request(req).protocol(okhttp3.Protocol.HTTP_1_1).code(code).message("x")
@@ -169,8 +185,12 @@ class InterceptorBackendRefreshTest {
             var t: SessionTokens? = SessionTokens("a1", "r1", 10_000_000, "acc", "e@x.io", "E")
             override val tokens: Flow<SessionTokens?> get() = MutableStateFlow(t)
             override suspend fun current() = t
-            override suspend fun save(tokens: SessionTokens) { t = tokens }
-            override suspend fun clear() { t = null }
+            override suspend fun save(tokens: SessionTokens) {
+                t = tokens
+            }
+            override suspend fun clear() {
+                t = null
+            }
         }
         val authApi = Retrofit.Builder().baseUrl("https://api.test/")
             .client(OkHttpClient.Builder().addInterceptor(fakeBackend).build())

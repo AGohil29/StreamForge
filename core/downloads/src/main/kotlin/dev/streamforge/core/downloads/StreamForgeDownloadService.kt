@@ -8,8 +8,8 @@ import androidx.media3.exoplayer.offline.DownloadService
 import androidx.media3.exoplayer.scheduler.Scheduler
 import androidx.media3.exoplayer.workmanager.WorkManagerScheduler
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import timber.log.Timber
+import javax.inject.Inject
 
 /**
  * Media3 DownloadService running as a `dataSync` foreground service.
@@ -34,8 +34,7 @@ class StreamForgeDownloadService : DownloadService(
 
     override fun getScheduler(): Scheduler = WorkManagerScheduler(this, "sf-download-requirements")
 
-    override fun getForegroundNotification(downloads: MutableList<Download>, notMetRequirements: Int): Notification =
-        components.notificationHelper.buildProgressNotification(this, R.drawable.ic_sf_download, null, null, downloads, notMetRequirements)
+    override fun getForegroundNotification(downloads: MutableList<Download>, notMetRequirements: Int): Notification = components.notificationHelper.buildProgressNotification(this, R.drawable.ic_sf_download, null, null, downloads, notMetRequirements)
 
     override fun onTimeout(startId: Int, fgsType: Int) {
         Timber.w("dataSync foreground-service budget exhausted (Android 15+); pausing downloads")

@@ -12,50 +12,65 @@ import kotlinx.serialization.Serializable
 sealed interface QoeEvent {
     val atMs: Long
 
-    @Serializable @SerialName("play_requested")
+    @Serializable
+    @SerialName("play_requested")
     data class PlayRequested(override val atMs: Long, val contentId: String) : QoeEvent
 
     /** Breaks TTFF into phases (manifest, drm_license, first_segment...). */
-    @Serializable @SerialName("startup_phase")
+    @Serializable
+    @SerialName("startup_phase")
     data class StartupPhase(override val atMs: Long, val phase: String, val durationMs: Long) : QoeEvent
 
-    @Serializable @SerialName("first_frame")
+    @Serializable
+    @SerialName("first_frame")
     data class FirstFrameRendered(override val atMs: Long) : QoeEvent
 
-    @Serializable @SerialName("buffering_started")
+    @Serializable
+    @SerialName("buffering_started")
     data class BufferingStarted(override val atMs: Long, val cause: BufferingCause) : QoeEvent
 
-    @Serializable @SerialName("buffering_ended")
+    @Serializable
+    @SerialName("buffering_ended")
     data class BufferingEnded(override val atMs: Long) : QoeEvent
 
-    @Serializable @SerialName("playing_changed")
+    @Serializable
+    @SerialName("playing_changed")
     data class PlayingChanged(override val atMs: Long, val isPlaying: Boolean, val speed: Float = 1f) : QoeEvent
 
-    @Serializable @SerialName("seek")
+    @Serializable
+    @SerialName("seek")
     data class Seek(override val atMs: Long, val fromMs: Long, val toMs: Long) : QoeEvent
 
-    @Serializable @SerialName("video_format")
+    @Serializable
+    @SerialName("video_format")
     data class VideoFormatChanged(override val atMs: Long, val bitrate: Int, val width: Int, val height: Int) : QoeEvent
 
-    @Serializable @SerialName("bandwidth")
+    @Serializable
+    @SerialName("bandwidth")
     data class BandwidthEstimate(override val atMs: Long, val bitsPerSecond: Long) : QoeEvent
 
-    @Serializable @SerialName("frames")
+    @Serializable
+    @SerialName("frames")
     data class FrameCounters(override val atMs: Long, val rendered: Int, val dropped: Int) : QoeEvent
 
-    @Serializable @SerialName("error")
+    @Serializable
+    @SerialName("error")
     data class Error(override val atMs: Long, val category: String, val code: Int, val fatal: Boolean, val message: String?) : QoeEvent
 
-    @Serializable @SerialName("recovery")
+    @Serializable
+    @SerialName("recovery")
     data class RecoveryAttempt(override val atMs: Long, val cause: String, val attempt: Int) : QoeEvent
 
-    @Serializable @SerialName("network")
+    @Serializable
+    @SerialName("network")
     data class NetworkChanged(override val atMs: Long, val transport: String) : QoeEvent
 
-    @Serializable @SerialName("completed")
+    @Serializable
+    @SerialName("completed")
     data class Completed(override val atMs: Long) : QoeEvent
 
-    @Serializable @SerialName("ended")
+    @Serializable
+    @SerialName("ended")
     data class SessionEnded(override val atMs: Long, val reason: EndReason) : QoeEvent
 }
 

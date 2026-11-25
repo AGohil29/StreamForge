@@ -4,9 +4,9 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
 import okhttp3.CertificatePinner
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import javax.inject.Singleton
 
 /**
  * Remote flavour: pin the API host's SPKI (primary + backup) when pins are supplied at build time

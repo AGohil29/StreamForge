@@ -45,9 +45,6 @@ import dev.streamforge.core.domain.repository.MediaFaultConfig
 import dev.streamforge.core.navigation.LocalNavigator
 import dev.streamforge.core.playback.DeviceMediaInfo
 import dev.streamforge.core.playback.DrmCapabilities
-import java.util.Locale
-import java.util.Optional
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -57,6 +54,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
+import java.util.Optional
+import javax.inject.Inject
 
 data class DevToolsUiState(
     val available: Boolean = false,
@@ -188,8 +188,7 @@ fun DevToolsRoute(viewModel: DevToolsViewModel = hiltViewModel()) {
     }
 }
 
-private fun aggregateText(a: QoeAggregate) =
-    "TTFF p50 ${a.ttffP50Ms ?: "—"} ms · p90 ${a.ttffP90Ms ?: "—"} ms\nEBVS ${pct(a.ebvsRate)} · VSF ${pct(a.startFailureRate)} · VPF ${pct(a.playbackFailureRate)}\nMean rebuffer ratio ${pct(a.meanRebufferRatio)} · mean bitrate ${a.meanBitrate?.div(1000) ?: "—"} kbps"
+private fun aggregateText(a: QoeAggregate) = "TTFF p50 ${a.ttffP50Ms ?: "—"} ms · p90 ${a.ttffP90Ms ?: "—"} ms\nEBVS ${pct(a.ebvsRate)} · VSF ${pct(a.startFailureRate)} · VPF ${pct(a.playbackFailureRate)}\nMean rebuffer ratio ${pct(a.meanRebufferRatio)} · mean bitrate ${a.meanBitrate?.div(1000) ?: "—"} kbps"
 
 private fun pct(v: Double) = String.format(Locale.US, "%.1f%%", v * 100)
 
@@ -203,6 +202,7 @@ private fun Card(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable private fun Note(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = ForgeColors.Fog)
+
 @Composable private fun Mono(text: String) = Text(text, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace), color = ForgeColors.Bone)
 
 @Composable

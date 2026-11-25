@@ -1,8 +1,8 @@
 package dev.streamforge.core.mockbackend
 
-import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.io.File
 
 @Serializable
 internal data class MockProfile(val id: String, val accountId: String, val name: String, val avatarSeed: Int, val isKids: Boolean, val maxRank: Int)
@@ -35,7 +35,6 @@ internal class MockStateStore(private val file: File?, private val json: Json) {
         return state
     }
 
-    private fun load(): MockServerState =
-        file?.takeIf { it.exists() }?.let { runCatching { json.decodeFromString(MockServerState.serializer(), it.readText()) }.getOrNull() }
-            ?: MockServerState()
+    private fun load(): MockServerState = file?.takeIf { it.exists() }?.let { runCatching { json.decodeFromString(MockServerState.serializer(), it.readText()) }.getOrNull() }
+        ?: MockServerState()
 }

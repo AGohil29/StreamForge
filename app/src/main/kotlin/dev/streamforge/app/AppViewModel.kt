@@ -6,11 +6,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.streamforge.core.domain.repository.AuthRepository
 import dev.streamforge.core.domain.repository.ProfileRepository
 import dev.streamforge.core.model.AuthState
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
 /** Root navigation gate derived from session + profile state (single source of truth for auth routing). */
 sealed interface AppGate {

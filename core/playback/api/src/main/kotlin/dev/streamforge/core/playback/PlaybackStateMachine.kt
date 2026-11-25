@@ -64,10 +64,13 @@ class PlaybackStateMachine(private val policy: RecoveryPolicy = RecoveryPolicy()
                 MachineState(phase = PlaybackPhase.Connecting, isOnline = state.isOnline),
                 listOf(PlaybackEffect.CancelRetry),
             )
+
             PlaybackEvent.ControllerConnected -> Transition(state.copy(phase = PlaybackPhase.Preparing))
+
             PlaybackEvent.PlayerBuffering -> Transition(
                 state.copy(phase = PlaybackPhase.Buffering(initial = !state.hasRenderedFirstFrame)),
             )
+
             is PlaybackEvent.PlayerReady -> Transition(
                 state.copy(
                     phase = if (event.playWhenReady) PlaybackPhase.Playing else PlaybackPhase.Paused,
@@ -76,9 +79,13 @@ class PlaybackStateMachine(private val policy: RecoveryPolicy = RecoveryPolicy()
                     pendingRecovery = null,
                 ),
             )
+
             PlaybackEvent.PlayerEnded -> Transition(state.copy(phase = PlaybackPhase.Ended))
+
             PlaybackEvent.FirstFrameRendered -> Transition(state.copy(hasRenderedFirstFrame = true))
+
             is PlaybackEvent.PlayerError -> onError(state, event.error)
+
             PlaybackEvent.NetworkLost -> {
                 val waiting = state.phase is PlaybackPhase.Recovering && state.pendingRecovery?.requiresNetwork == true
                 Transition(
@@ -89,6 +96,7 @@ class PlaybackStateMachine(private val policy: RecoveryPolicy = RecoveryPolicy()
                     if (waiting) listOf(PlaybackEffect.CancelRetry) else emptyList(),
                 )
             }
+
             PlaybackEvent.NetworkAvailable -> {
                 val online = state.copy(isOnline = true)
                 if (state.phase == PlaybackPhase.WaitingForNetwork) {
@@ -101,6 +109,7 @@ class PlaybackStateMachine(private val policy: RecoveryPolicy = RecoveryPolicy()
                     Transition(online)
                 }
             }
+
             PlaybackEvent.RetryTimerFired -> {
                 if (state.phase !is PlaybackPhase.Recovering) return Transition(state)
                 if (!state.isOnline && state.pendingRecovery?.requiresNetwork == true) {
@@ -109,6 +118,7 @@ class PlaybackStateMachine(private val policy: RecoveryPolicy = RecoveryPolicy()
                     Transition(state, listOf(reprepare(state.pendingRecovery)))
                 }
             }
+
             PlaybackEvent.RetryRequested -> {
                 if (state.phase !is PlaybackPhase.Failed) return Transition(state)
                 // Manual retry gets a fresh budget and refreshes the URL in case it expired.
@@ -117,6 +127,7 @@ class PlaybackStateMachine(private val policy: RecoveryPolicy = RecoveryPolicy()
                     listOf(PlaybackEffect.Reprepare(refreshPlaybackUrl = true, capResolution = false, forceDecoderFallback = false)),
                 )
             }
+
             PlaybackEvent.Released -> Transition(
                 MachineState(phase = PlaybackPhase.Released, isOnline = state.isOnline),
                 listOf(PlaybackEffect.CancelRetry),
@@ -139,6 +150,7 @@ class PlaybackStateMachine(private val policy: RecoveryPolicy = RecoveryPolicy()
                 }
                 Transition(state.copy(phase = phase, retryAttempts = attempt, pendingRecovery = decision), effects)
             }
+
             RecoveryDecision.Fail -> Transition(
                 state.copy(phase = PlaybackPhase.Failed(error.copy(retryable = error.retryable)), pendingRecovery = null),
                 listOf(PlaybackEffect.ReportFatal(error)),

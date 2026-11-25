@@ -78,6 +78,7 @@ fun HomeScreen(
 ) {
     when (state) {
         HomeUiState.Loading -> HomeSkeleton()
+
         is HomeUiState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             SfMessageState(
                 title = if (state.isOffline) "You're offline" else "Home didn't load",
@@ -86,6 +87,7 @@ fun HomeScreen(
                 onAction = onRefresh,
             )
         }
+
         is HomeUiState.Content -> PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize().testTag("home_list"), contentPadding = PaddingValues(bottom = 24.dp)) {
                 item(key = "hero", contentType = "hero") {

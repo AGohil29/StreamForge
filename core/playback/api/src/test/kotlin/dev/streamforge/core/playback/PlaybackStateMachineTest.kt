@@ -10,8 +10,7 @@ class PlaybackStateMachineTest {
 
     private val machine = PlaybackStateMachine()
 
-    private fun MachineState.on(vararg events: PlaybackEvent): Transition =
-        events.fold(Transition(this)) { t, e -> machine.reduce(t.state, e) }
+    private fun MachineState.on(vararg events: PlaybackEvent): Transition = events.fold(Transition(this)) { t, e -> machine.reduce(t.state, e) }
 
     private fun err(category: PlaybackErrorCategory) = PlaybackEvent.PlayerError(PlaybackErrorInfo(category, 0, "x", true))
 

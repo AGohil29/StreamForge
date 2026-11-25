@@ -25,3 +25,8 @@ dependencies {
     testImplementation(libs.paging.testing)
     testImplementation(libs.okhttp.mockwebserver)
 }
+
+dependencies {
+    testImplementation(projects.core.testing)
+    testImplementation(libs.retrofit.kotlinx.serialization)
+}

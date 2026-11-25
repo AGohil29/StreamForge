@@ -17,8 +17,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val avatarPalettes = listOf(
-    Color(0xFFFF8A3D) to Color(0xFFC4501A), Color(0xFF4CC38A) to Color(0xFF1F6F4F), Color(0xFF6BA4FF) to Color(0xFF2A4A9B),
-    Color(0xFFE07AFF) to Color(0xFF6B2FA3), Color(0xFFFFD08A) to Color(0xFFB08A1E), Color(0xFFFF6B8A) to Color(0xFFA3274F),
+    Color(0xFFFF8A3D) to Color(0xFFC4501A),
+    Color(0xFF4CC38A) to Color(0xFF1F6F4F),
+    Color(0xFF6BA4FF) to Color(0xFF2A4A9B),
+    Color(0xFFE07AFF) to Color(0xFF6B2FA3),
+    Color(0xFFFFD08A) to Color(0xFFB08A1E),
+    Color(0xFFFF6B8A) to Color(0xFFA3274F),
 )
 
 /** Generated avatar (no stock imagery): gradient tile + initial. */
@@ -41,6 +45,7 @@ fun ProfileAvatar(name: String, seed: Int, modifier: Modifier = Modifier, size: 
 /** Implemented by the host activity so feature:player can drive Picture-in-Picture without knowing the activity. */
 interface PipHost {
     val isInPictureInPicture: kotlinx.coroutines.flow.StateFlow<Boolean>
+
     /** Enables auto-enter (API 31+) or onUserLeaveHint entry (API 26–30) while video is playing. */
     fun updatePip(enabled: Boolean, sourceRect: android.graphics.Rect?)
     fun enterNow()

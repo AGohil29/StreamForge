@@ -62,7 +62,8 @@ class PlaybackComponents @Inject constructor(
             ExoPlayer.Builder(context)
                 .setAudioAttributes(
                     AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
-                    /* handleAudioFocus= */ true,
+                    /* handleAudioFocus= */
+                    true,
                 )
                 .setHandleAudioBecomingNoisy(true)
                 .setSeekBackIncrementMs(10_000)
@@ -94,6 +95,5 @@ class PreloadAwarePlayer(
     override fun setMediaItem(mediaItem: MediaItem, resetPosition: Boolean) = exo.setMediaSource(sourceFor(mediaItem), resetPosition)
     override fun setMediaItems(mediaItems: MutableList<MediaItem>) = exo.setMediaSources(mediaItems.map(::sourceFor))
     override fun setMediaItems(mediaItems: MutableList<MediaItem>, resetPosition: Boolean) = exo.setMediaSources(mediaItems.map(::sourceFor), resetPosition)
-    override fun setMediaItems(mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long) =
-        exo.setMediaSources(mediaItems.map(::sourceFor), startIndex, startPositionMs)
+    override fun setMediaItems(mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long) = exo.setMediaSources(mediaItems.map(::sourceFor), startIndex, startPositionMs)
 }

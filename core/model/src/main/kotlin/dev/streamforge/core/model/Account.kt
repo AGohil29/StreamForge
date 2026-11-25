@@ -27,6 +27,7 @@ sealed interface AuthState {
     data object Unknown : AuthState
     data object SignedOut : AuthState
     data class SignedIn(val account: Account) : AuthState
+
     /** Refresh token rejected or revoked; UI must return to login and explain why. */
     data object SessionExpired : AuthState
 }

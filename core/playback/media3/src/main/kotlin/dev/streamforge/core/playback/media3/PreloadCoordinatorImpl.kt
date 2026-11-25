@@ -3,12 +3,12 @@ package dev.streamforge.core.playback.media3
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import dev.streamforge.core.playback.PreloadCoordinator
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * In-process preloading (D1). Candidates are resolved through the same coordinator cache the session

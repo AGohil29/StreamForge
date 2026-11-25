@@ -23,12 +23,14 @@ interface AuthRepository {
     suspend fun login(email: String, password: String): DataResult<Unit>
     suspend fun loginWithDemoAccount(): DataResult<Unit>
     suspend fun logout()
+
     /** Clears an expired-session marker after the UI has shown it. */
     suspend fun acknowledgeSessionExpired()
 }
 
 interface ProfileRepository {
     val profiles: Flow<List<Profile>>
+
     /** Active profile, or null when none is selected yet. Kids filtering derives from this. */
     val activeProfile: Flow<Profile?>
     suspend fun refresh(): DataResult<Unit>
@@ -54,6 +56,7 @@ interface CatalogRepository {
 interface WatchlistRepository {
     fun watchlist(profileId: String): Flow<List<TitleSummary>>
     fun isInWatchlist(profileId: String, titleId: String): Flow<Boolean>
+
     /** Optimistic: writes locally, syncs in the background, rolls back on permanent failure. */
     suspend fun setInWatchlist(profileId: String, titleId: String, inWatchlist: Boolean)
 }

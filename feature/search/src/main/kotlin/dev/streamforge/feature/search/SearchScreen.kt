@@ -74,12 +74,14 @@ fun SearchRoute(viewModel: SearchViewModel = hiltViewModel()) {
                     onAction = { results.retry() },
                     modifier = Modifier.align(Alignment.Center),
                 )
+
                 refresh is LoadState.NotLoading && results.itemCount == 0 && results.loadState.append.endOfPaginationReached -> SfMessageState(
                     "No matches",
                     "Try a different title, person or genre.",
                     icon = SfIcons.Search,
                     modifier = Modifier.align(Alignment.Center),
                 )
+
                 else -> LazyVerticalGrid(
                     columns = GridCells.Adaptive(110.dp),
                     contentPadding = PaddingValues(16.dp),

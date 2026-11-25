@@ -20,16 +20,17 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.streamforge.core.domain.repository.DownloadRepository
 import dev.streamforge.core.playback.media3.OfflineLicenseLookup
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-import timber.log.Timber
 
 @UnstableApi
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DownloadsModule {
     @Binds abstract fun repository(impl: DownloadRepositoryImpl): DownloadRepository
+
     @Binds abstract fun offlineLicenses(impl: DownloadRepositoryImpl): OfflineLicenseLookup
 }
 

@@ -88,11 +88,19 @@ class PlayerViewModel @AssistedInject constructor(
         scheduleHide()
     }
 
-    fun seekBy(deltaMs: Long) { engine.seekBy(deltaMs); scheduleHide() }
-    fun seekTo(positionMs: Long) { engine.seekTo(positionMs); scheduleHide() }
+    fun seekBy(deltaMs: Long) {
+        engine.seekBy(deltaMs)
+        scheduleHide()
+    }
+    fun seekTo(positionMs: Long) {
+        engine.seekTo(positionMs)
+        scheduleHide()
+    }
     fun setSpeed(speed: Float) = engine.setSpeed(speed)
     fun retry() = engine.retry()
-    fun skipIntro() { state.value.playback.markers.introEndMs?.let(engine::seekTo) }
+    fun skipIntro() {
+        state.value.playback.markers.introEndMs?.let(engine::seekTo)
+    }
 
     fun selectQuality(option: VideoQualityOption?) = engine.selectVideoQuality(option)
 
@@ -111,7 +119,10 @@ class PlayerViewModel @AssistedInject constructor(
         scheduleHide()
     }
 
-    fun showControls() { overlay.update { it.copy(controlsVisible = true) }; scheduleHide() }
+    fun showControls() {
+        overlay.update { it.copy(controlsVisible = true) }
+        scheduleHide()
+    }
     fun toggleStats() = overlay.update { it.copy(showStats = !it.showStats) }
 
     fun playNextNow() {

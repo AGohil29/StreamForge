@@ -14,11 +14,11 @@ import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.guava.future
 import timber.log.Timber
+import javax.inject.Inject
 
 /**
  * Owns the ExoPlayer for as long as anything is bound or playing (ADR-02). Because the player lives
@@ -29,6 +29,7 @@ import timber.log.Timber
 class PlaybackService : MediaSessionService() {
 
     @Inject lateinit var components: PlaybackComponents
+
     @Inject lateinit var coordinator: PlaybackCoordinator
 
     private val scope = MainScope()

@@ -14,12 +14,23 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ProfileDao {
-    @Query("SELECT * FROM profile ORDER BY position") fun observeProfiles(): Flow<List<ProfileEntity>>
-    @Query("SELECT * FROM profile WHERE id = :id") fun observeProfile(id: String): Flow<ProfileEntity?>
-    @Query("SELECT * FROM profile WHERE id = :id") suspend fun profile(id: String): ProfileEntity?
+    @Query("SELECT * FROM profile ORDER BY position")
+    fun observeProfiles(): Flow<List<ProfileEntity>>
+
+    @Query("SELECT * FROM profile WHERE id = :id")
+    fun observeProfile(id: String): Flow<ProfileEntity?>
+
+    @Query("SELECT * FROM profile WHERE id = :id")
+    suspend fun profile(id: String): ProfileEntity?
+
     @Upsert suspend fun upsert(profile: ProfileEntity)
-    @Query("DELETE FROM profile WHERE id = :id") suspend fun delete(id: String)
-    @Query("DELETE FROM profile") suspend fun clear()
+
+    @Query("DELETE FROM profile WHERE id = :id")
+    suspend fun delete(id: String)
+
+    @Query("DELETE FROM profile")
+    suspend fun clear()
+
     @Upsert suspend fun upsertAll(profiles: List<ProfileEntity>)
 
     /** Server list wins for identity; local playback preferences survive a refresh. */
@@ -58,8 +69,13 @@ interface WatchlistDao {
     suspend fun entry(profileId: String, titleId: String): WatchlistEntity?
 
     @Upsert suspend fun upsert(entity: WatchlistEntity)
-    @Query("DELETE FROM watchlist WHERE profileId = :profileId AND titleId = :titleId") suspend fun delete(profileId: String, titleId: String)
-    @Query("SELECT * FROM watchlist WHERE syncState != 'SYNCED'") suspend fun pending(): List<WatchlistEntity>
+
+    @Query("DELETE FROM watchlist WHERE profileId = :profileId AND titleId = :titleId")
+    suspend fun delete(profileId: String, titleId: String)
+
+    @Query("SELECT * FROM watchlist WHERE syncState != 'SYNCED'")
+    suspend fun pending(): List<WatchlistEntity>
+
     @Query("UPDATE watchlist SET syncState = :state WHERE profileId = :profileId AND titleId = :titleId")
     suspend fun setSyncState(profileId: String, titleId: String, state: SyncState)
 }
@@ -96,7 +112,8 @@ interface ProgressDao {
     )
     fun observeHistory(profileId: String): Flow<List<TitleEntity>>
 
-    @Query("SELECT * FROM playback_progress WHERE syncState != 'SYNCED'") suspend fun pending(): List<PlaybackProgressEntity>
+    @Query("SELECT * FROM playback_progress WHERE syncState != 'SYNCED'")
+    suspend fun pending(): List<PlaybackProgressEntity>
 
     @Query("UPDATE playback_progress SET syncState = 'SYNCED' WHERE profileId = :profileId AND contentId = :contentId AND updatedAt = :updatedAt")
     suspend fun markSynced(profileId: String, contentId: String, updatedAt: Long)

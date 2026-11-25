@@ -4,12 +4,12 @@ import dev.streamforge.core.domain.repository.CatalogRepository
 import dev.streamforge.core.domain.repository.PlaybackProgressRepository
 import dev.streamforge.core.domain.repository.ProfileRepository
 import dev.streamforge.core.model.HomeFeed
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import javax.inject.Inject
 
 /**
  * Combines three sources for the active profile: cached rails, locally-tracked continue-watching

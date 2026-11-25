@@ -22,12 +22,12 @@ import dev.streamforge.core.network.dto.SeasonDto
 import dev.streamforge.core.network.dto.TitleDetailsDto
 import dev.streamforge.core.network.dto.TitleSummaryDto
 import dev.streamforge.core.network.dto.TokenResponseDto
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.random.Random
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.random.Random
 
 internal data class MockResult(val code: Int, val body: String, val contentType: String = "application/json")
 
@@ -58,7 +58,9 @@ internal class MockBackend(
         return try {
             when {
                 method == "POST" && segments == listOf("auth", "login") -> login(decode(LoginRequestDto.serializer(), body))
+
                 method == "POST" && segments == listOf("auth", "refresh") -> refresh(decode(RefreshRequestDto.serializer(), body))
+
                 else -> {
                     val accountId = authenticate(authorization) ?: return error(401, "TOKEN_INVALID", "Access token missing, invalid or expired")
                     routeAuthed(method, segments, query, body, accountId)
@@ -297,12 +299,11 @@ internal class MockBackend(
     // ---------------- helpers ----------------
     private class BadRequest(message: String) : Exception(message)
 
-    private fun <T> decode(serializer: KSerializer<T>, body: String?): T =
-        try {
-            json.decodeFromString(serializer, body ?: throw BadRequest("Missing body"))
-        } catch (e: IllegalArgumentException) {
-            throw BadRequest("Malformed JSON body")
-        }
+    private fun <T> decode(serializer: KSerializer<T>, body: String?): T = try {
+        json.decodeFromString(serializer, body ?: throw BadRequest("Missing body"))
+    } catch (e: IllegalArgumentException) {
+        throw BadRequest("Malformed JSON body")
+    }
 
     private fun <T> ok(serializer: KSerializer<T>, value: T, code: Int = 200) = MockResult(code, json.encodeToString(serializer, value))
 

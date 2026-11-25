@@ -12,7 +12,6 @@ import dev.streamforge.core.model.DataResult
 import dev.streamforge.core.model.DomainError
 import dev.streamforge.core.model.HomeFeed
 import dev.streamforge.core.playback.PreloadCoordinator
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,6 +25,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
@@ -75,7 +75,9 @@ class HomeViewModel @Inject constructor(
                 isRefreshing = isRefreshing,
                 refreshError = error?.let { messageFor(it) },
             )
+
             error != null && !isRefreshing -> HomeUiState.Error(messageFor(error), !net.isOnline)
+
             else -> HomeUiState.Loading
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState.Loading)

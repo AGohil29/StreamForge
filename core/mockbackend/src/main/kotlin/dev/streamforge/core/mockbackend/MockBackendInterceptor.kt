@@ -1,10 +1,6 @@
 package dev.streamforge.core.mockbackend
 
 import dev.streamforge.core.domain.repository.BackendFaultConfig
-import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.random.Random
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -12,6 +8,10 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
 
 /**
  * In-process backend (ADR-07). Sits last in the OkHttp chain, so every request still travels through

@@ -36,8 +36,12 @@ class FakeAuthRepository : AuthRepository {
         return nextLoginResult
     }
     override suspend fun loginWithDemoAccount() = login("demo@test", "demo-password")
-    override suspend fun logout() { state.value = AuthState.SignedOut }
-    override suspend fun acknowledgeSessionExpired() { state.value = AuthState.SignedOut }
+    override suspend fun logout() {
+        state.value = AuthState.SignedOut
+    }
+    override suspend fun acknowledgeSessionExpired() {
+        state.value = AuthState.SignedOut
+    }
 }
 
 class FakeProfileRepository(initial: List<Profile> = listOf(TestData.adult, TestData.kids)) : ProfileRepository {
@@ -46,7 +50,9 @@ class FakeProfileRepository(initial: List<Profile> = listOf(TestData.adult, Test
     override val profiles: Flow<List<Profile>> = list
     override val activeProfile: Flow<Profile?> = active
     override suspend fun refresh(): DataResult<Unit> = DataResult.Success(Unit)
-    override suspend fun select(profileId: String) { active.value = list.value.first { it.id == profileId } }
+    override suspend fun select(profileId: String) {
+        active.value = list.value.first { it.id == profileId }
+    }
     override suspend fun create(name: String, isKids: Boolean): DataResult<Profile> {
         if (list.value.size >= Profile.MAX_PROFILES) return DataResult.Failure(DomainError.Validation("PROFILE_LIMIT", "limit"))
         val p = Profile("p-${list.value.size + 1}", name, 1, isKids, if (isKids) 1 else 4, ProfilePreferences())
@@ -74,9 +80,11 @@ class FakeCatalogRepository : CatalogRepository {
     var refreshCount = 0
 
     override fun homeFeed(profile: Profile): Flow<HomeFeed?> = feeds.map { it[profile.id] }
-    override suspend fun refreshHome(profile: Profile, force: Boolean): DataResult<Unit> { refreshCount++; return refreshResult }
-    override fun title(titleId: String, maxMaturityRank: Int): Flow<TitleDetails?> =
-        details.map { it[titleId]?.takeIf { d -> d.summary.maturity.rank <= maxMaturityRank } }
+    override suspend fun refreshHome(profile: Profile, force: Boolean): DataResult<Unit> {
+        refreshCount++
+        return refreshResult
+    }
+    override fun title(titleId: String, maxMaturityRank: Int): Flow<TitleDetails?> = details.map { it[titleId]?.takeIf { d -> d.summary.maturity.rank <= maxMaturityRank } }
     override suspend fun refreshTitle(titleId: String, maxMaturityRank: Int): DataResult<Unit> = refreshResult
     override fun related(titleId: String, maxMaturityRank: Int): Flow<List<TitleSummary>> = flowOf(emptyList())
     override fun search(query: SearchQuery, maxMaturityRank: Int): Flow<PagingData<TitleSummary>> = flowOf(PagingData.empty())
@@ -86,8 +94,7 @@ class FakeCatalogRepository : CatalogRepository {
 
 class FakeWatchlistRepository : WatchlistRepository {
     val entries = MutableStateFlow<Set<Pair<String, String>>>(emptySet())
-    override fun watchlist(profileId: String): Flow<List<TitleSummary>> =
-        entries.map { s -> s.filter { it.first == profileId }.map { TestData.title(it.second) } }
+    override fun watchlist(profileId: String): Flow<List<TitleSummary>> = entries.map { s -> s.filter { it.first == profileId }.map { TestData.title(it.second) } }
     override fun isInWatchlist(profileId: String, titleId: String): Flow<Boolean> = entries.map { (profileId to titleId) in it }
     override suspend fun setInWatchlist(profileId: String, titleId: String, inWatchlist: Boolean) {
         entries.value = if (inWatchlist) entries.value + (profileId to titleId) else entries.value - (profileId to titleId)
@@ -100,6 +107,8 @@ class FakeProgressRepository : PlaybackProgressRepository {
     override fun continueWatching(profileId: String, maxMaturityRank: Int) = continueWatchingItems.map { l -> l.filter { it.title.maturity.rank <= maxMaturityRank } }
     override fun progress(profileId: String, contentId: String) = saved.map { it[profileId to contentId] }
     override fun progressForTitle(profileId: String, titleId: String) = saved.map { m -> m.filterKeys { it.first == profileId }.values.filter { it.titleId == titleId } }
-    override suspend fun saveProgress(profileId: String, progress: PlaybackProgress) { saved.value = saved.value + ((profileId to progress.contentId) to progress) }
+    override suspend fun saveProgress(profileId: String, progress: PlaybackProgress) {
+        saved.value = saved.value + ((profileId to progress.contentId) to progress)
+    }
     override fun history(profileId: String): Flow<List<TitleSummary>> = flowOf(emptyList())
 }

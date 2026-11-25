@@ -17,17 +17,20 @@ import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
 import dev.streamforge.core.downloads.DownloadsLifecycleObserver
 import dev.streamforge.core.network.di.ImageClient
-import javax.inject.Inject
-import javax.inject.Provider
 import okhttp3.OkHttpClient
 import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Provider
 
 @UnstableApi
 @HiltAndroidApp
 class StreamForgeApplication : Application(), Configuration.Provider, SingletonImageLoader.Factory {
 
     @Inject lateinit var workerFactory: HiltWorkerFactory
-    @Inject @ImageClient lateinit var imageClient: Provider<OkHttpClient>
+
+    @Inject @ImageClient
+    lateinit var imageClient: Provider<OkHttpClient>
+
     @Inject lateinit var downloadsObserver: Provider<DownloadsLifecycleObserver>
 
     override fun onCreate() {

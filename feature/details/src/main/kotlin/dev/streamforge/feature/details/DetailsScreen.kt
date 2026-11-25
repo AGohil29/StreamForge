@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +68,26 @@ fun DetailsRoute(key: DetailsKey) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val snackbar = remember { SnackbarHostState() }
+    // Android 13+: ask for notification permission in context, right before the first download, so the
+    // download progress notification is visible. Downloads still work if the user declines.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var pendingDownload by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val notificationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        pendingDownload?.let(viewModel::download)
+        pendingDownload = null
+    }
+    val startDownload: (String) -> Unit = { id ->
+        val needsAsk = android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (needsAsk) {
+            pendingDownload = id
+            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            viewModel.download(id)
+        }
+    }
     LaunchedEffect(state.message) {
         state.message?.let {
             snackbar.showSnackbar(it)
@@ -80,7 +101,7 @@ fun DetailsRoute(key: DetailsKey) {
             onPlay = { id, pos -> navigator.navigate(PlayerKey(id, pos)) },
             onToggleWatchlist = viewModel::toggleWatchlist,
             onSeason = viewModel::selectSeason,
-            onDownload = viewModel::download,
+            onDownload = startDownload,
             onRelated = { navigator.navigate(DetailsKey(it)) },
             onRetry = viewModel::refresh,
         )
@@ -102,12 +123,15 @@ fun DetailsScreen(
     val d = state.details
     when {
         d == null && state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+
         d == null && state.unavailable -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             SfMessageState("Not available", "This title isn't available on this profile.", actionLabel = "Go back", onAction = onBack)
         }
+
         d == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             SfMessageState("Couldn't load title", state.error ?: "Try again.", actionLabel = "Retry", onAction = onRetry)
         }
+
         else -> LazyColumn(Modifier.fillMaxSize().testTag("details_list"), contentPadding = PaddingValues(bottom = 32.dp)) {
             item(key = "header") {
                 Box(Modifier.fillMaxWidth().heightIn(max = 300.dp).aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)) {

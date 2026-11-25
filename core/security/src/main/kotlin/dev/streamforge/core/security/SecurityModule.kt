@@ -30,7 +30,6 @@ abstract class SecurityModule {
         fun secretCipher(@ApplicationContext context: Context): SecretCipher = TinkSecretCipher(context)
 
         @Provides @Singleton @SessionDataStore
-        fun sessionDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-            PreferenceDataStoreFactory.create { context.preferencesDataStoreFile(SESSION_FILE) }
+        fun sessionDataStore(@ApplicationContext context: Context): DataStore<Preferences> = PreferenceDataStoreFactory.create { context.preferencesDataStoreFile(SESSION_FILE) }
     }
 }

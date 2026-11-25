@@ -27,18 +27,35 @@ import retrofit2.http.Query
 
 /** API contract (docs/MOCK_BACKEND.md). Identical for the mock and remote flavours. */
 interface StreamForgeApi {
-    @POST("v1/auth/login") suspend fun login(@Body body: LoginRequestDto): TokenResponseDto
-    @POST("v1/auth/logout") suspend fun logout(@Body body: LogoutRequestDto)
+    @POST("v1/auth/login")
+    suspend fun login(@Body body: LoginRequestDto): TokenResponseDto
 
-    @GET("v1/profiles") suspend fun profiles(): List<ProfileDto>
-    @POST("v1/profiles") suspend fun createProfile(@Body body: CreateProfileDto): ProfileDto
-    @PATCH("v1/profiles/{id}") suspend fun updateProfile(@Path("id") id: String, @Body body: ProfileDto): ProfileDto
-    @DELETE("v1/profiles/{id}") suspend fun deleteProfile(@Path("id") id: String)
+    @POST("v1/auth/logout")
+    suspend fun logout(@Body body: LogoutRequestDto)
 
-    @GET("v1/home") suspend fun home(@Query("profile_id") profileId: String, @Query("max_rank") maxRank: Int): HomeDto
-    @GET("v1/titles/{id}") suspend fun title(@Path("id") id: String, @Query("max_rank") maxRank: Int): TitleDetailsDto
-    @GET("v1/titles/{id}/related") suspend fun related(@Path("id") id: String, @Query("max_rank") maxRank: Int): List<TitleSummaryDto>
-    @GET("v1/genres") suspend fun genres(): List<GenreDto>
+    @GET("v1/profiles")
+    suspend fun profiles(): List<ProfileDto>
+
+    @POST("v1/profiles")
+    suspend fun createProfile(@Body body: CreateProfileDto): ProfileDto
+
+    @PATCH("v1/profiles/{id}")
+    suspend fun updateProfile(@Path("id") id: String, @Body body: ProfileDto): ProfileDto
+
+    @DELETE("v1/profiles/{id}")
+    suspend fun deleteProfile(@Path("id") id: String)
+
+    @GET("v1/home")
+    suspend fun home(@Query("profile_id") profileId: String, @Query("max_rank") maxRank: Int): HomeDto
+
+    @GET("v1/titles/{id}")
+    suspend fun title(@Path("id") id: String, @Query("max_rank") maxRank: Int): TitleDetailsDto
+
+    @GET("v1/titles/{id}/related")
+    suspend fun related(@Path("id") id: String, @Query("max_rank") maxRank: Int): List<TitleSummaryDto>
+
+    @GET("v1/genres")
+    suspend fun genres(): List<GenreDto>
 
     @GET("v1/search")
     suspend fun search(
@@ -65,10 +82,12 @@ interface StreamForgeApi {
     @DELETE("v1/watchlist/{profileId}/{titleId}")
     suspend fun removeFromWatchlist(@Path("profileId") profileId: String, @Path("titleId") titleId: String)
 
-    @POST("v1/analytics/batch") suspend fun uploadAnalytics(@Body body: AnalyticsBatchDto)
+    @POST("v1/analytics/batch")
+    suspend fun uploadAnalytics(@Body body: AnalyticsBatchDto)
 }
 
 /** Refresh runs on a client with no Authenticator (prevents refresh recursion). Blocking by design. */
 interface AuthApi {
-    @POST("v1/auth/refresh") fun refresh(@Body body: RefreshRequestDto): Call<TokenResponseDto>
+    @POST("v1/auth/refresh")
+    fun refresh(@Body body: RefreshRequestDto): Call<TokenResponseDto>
 }

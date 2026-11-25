@@ -3,12 +3,12 @@ package dev.streamforge.core.network
 import dev.streamforge.core.model.DataResult
 import dev.streamforge.core.model.DomainError
 import dev.streamforge.core.network.dto.ApiErrorDto
-import java.io.IOException
-import java.net.SocketTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
 
 internal val ErrorJson = Json { ignoreUnknownKeys = true }
 

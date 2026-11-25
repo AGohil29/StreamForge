@@ -5,14 +5,14 @@ import dev.streamforge.core.network.AuthApi
 import dev.streamforge.core.network.dto.RefreshRequestDto
 import dev.streamforge.core.security.SessionTokens
 import dev.streamforge.core.security.TokenStore
-import java.io.IOException
-import java.util.concurrent.atomic.AtomicInteger
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import timber.log.Timber
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Single-flight token refresh. OkHttp calls this from its worker threads (blocking context), so a

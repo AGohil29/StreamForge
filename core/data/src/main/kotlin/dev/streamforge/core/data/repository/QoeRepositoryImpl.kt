@@ -13,8 +13,6 @@ import dev.streamforge.core.database.dao.QoeDao
 import dev.streamforge.core.database.entity.AnalyticsOutboxEntity
 import dev.streamforge.core.database.entity.QoeEventEntity
 import dev.streamforge.core.database.entity.QoeSessionEntity
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -22,7 +20,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class QoeRepositoryImpl @Inject constructor(
@@ -83,7 +82,10 @@ class QoeRepositoryImpl @Inject constructor(
                 events = dao.events(row.sessionId).map { json.decodeFromString(QoeEvent.serializer(), it.payloadJson) },
             )
         }
-        return Json { prettyPrint = true; encodeDefaults = true }.encodeToString(ListSerializer(QoeSessionExport.serializer()), exported)
+        return Json {
+            prettyPrint = true
+            encodeDefaults = true
+        }.encodeToString(ListSerializer(QoeSessionExport.serializer()), exported)
     }
 
     private suspend fun QoeDao.observeSessionsOnce(): List<QoeSessionEntity> = observeSessions(200).first()

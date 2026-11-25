@@ -27,30 +27,45 @@ import dev.streamforge.core.domain.repository.PlaybackRepository
 import dev.streamforge.core.domain.repository.ProfileRepository
 import dev.streamforge.core.domain.repository.SettingsRepository
 import dev.streamforge.core.domain.repository.WatchlistRepository
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
     @Binds abstract fun auth(impl: AuthRepositoryImpl): AuthRepository
+
     @Binds abstract fun profiles(impl: ProfileRepositoryImpl): ProfileRepository
+
     @Binds abstract fun catalog(impl: CatalogRepositoryImpl): CatalogRepository
+
     @Binds abstract fun watchlist(impl: WatchlistRepositoryImpl): WatchlistRepository
+
     @Binds abstract fun progress(impl: PlaybackProgressRepositoryImpl): PlaybackProgressRepository
+
     @Binds abstract fun playback(impl: PlaybackRepositoryImpl): PlaybackRepository
+
     @Binds abstract fun settings(impl: SettingsRepositoryImpl): SettingsRepository
+
     @Binds abstract fun qoe(impl: QoeRepositoryImpl): QoeRepository
+
     @Binds abstract fun searchHistory(impl: dev.streamforge.core.data.repository.SearchHistoryRepositoryImpl): dev.streamforge.core.domain.repository.SearchHistoryRepository
+
     @BindsOptionalOf abstract fun demoCredentials(): DemoCredentials
+
     @BindsOptionalOf abstract fun devControls(): DevControls
 
     companion object {
-        @Provides @Dispatcher(SfDispatcher.IO) fun io(): CoroutineDispatcher = Dispatchers.IO
-        @Provides @Dispatcher(SfDispatcher.DEFAULT) fun defaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
+        @Provides
+        @Dispatcher(SfDispatcher.IO)
+        fun io(): CoroutineDispatcher = Dispatchers.IO
+
+        @Provides
+        @Dispatcher(SfDispatcher.DEFAULT)
+        fun defaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
         @Provides @Singleton @ApplicationScope
         fun appScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

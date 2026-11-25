@@ -9,8 +9,7 @@ object LoggingTrees {
     fun create(debug: Boolean): Timber.Tree = if (debug) RedactingDebugTree() else ReleaseTree()
 
     private class RedactingDebugTree : Timber.DebugTree() {
-        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) =
-            super.log(priority, tag, LogRedaction.redact(message), t)
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) = super.log(priority, tag, LogRedaction.redact(message), t)
     }
 
     private class ReleaseTree : Timber.Tree() {

@@ -10,16 +10,27 @@ import kotlinx.serialization.Serializable
  * process death, which is how the player restores after `am kill`.
  */
 @Serializable data object LoginKey : NavKey
+
 @Serializable data object ProfilePickerKey : NavKey
+
 @Serializable data class EditProfileKey(val profileId: String?) : NavKey
+
 @Serializable data object HomeKey : NavKey
+
 @Serializable data object SearchKey : NavKey
+
 @Serializable data object DownloadsKey : NavKey
+
 @Serializable data object MySpaceKey : NavKey
+
 @Serializable data class DetailsKey(val titleId: String) : NavKey
+
 @Serializable data class PlayerKey(val contentId: String, val startPositionMs: Long? = null) : NavKey
+
 @Serializable data object SettingsKey : NavKey
+
 @Serializable data object CreditsKey : NavKey
+
 @Serializable data object DevToolsKey : NavKey
 
 val TopLevelKeys: List<NavKey> = listOf(HomeKey, SearchKey, DownloadsKey, MySpaceKey)

@@ -48,9 +48,14 @@ internal object ArtworkRenderer {
             val cx = rng.nextFloat() * w
             val cy = rng.nextFloat() * h * 0.8f
             val r = (0.25f + rng.nextFloat() * 0.35f) * maxOf(w, h)
-            c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = RadialGradient(cx, cy, r, withAlpha(pal[2], 150), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-            })
+            c.drawCircle(
+                cx,
+                cy,
+                r,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = RadialGradient(cx, cy, r, withAlpha(pal[2], 150), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                },
+            )
         }
         // Diagonal light streaks.
         val streak = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -63,12 +68,22 @@ internal object ArtworkRenderer {
             c.drawLine(x, 0f, x - h * 0.6f, h, streak)
         }
         // Bottom scrim for legible type.
-        c.drawRect(0f, h * 0.45f, w, h, Paint().apply {
-            shader = LinearGradient(0f, h * 0.45f, 0f, h, Color.TRANSPARENT, 0xE6000000.toInt(), Shader.TileMode.CLAMP)
-        })
+        c.drawRect(
+            0f,
+            h * 0.45f,
+            w,
+            h,
+            Paint().apply {
+                shader = LinearGradient(0f, h * 0.45f, 0f, h, Color.TRANSPARENT, 0xE6000000.toInt(), Shader.TileMode.CLAMP)
+            },
+        )
 
         val pad = w * 0.07f
-        val titleSize = when (kind) { Kind.POSTER -> w * 0.12f; Kind.BACKDROP -> h * 0.11f; Kind.STILL -> h * 0.12f }
+        val titleSize = when (kind) {
+            Kind.POSTER -> w * 0.12f
+            Kind.BACKDROP -> h * 0.11f
+            Kind.STILL -> h * 0.12f
+        }
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             textSize = titleSize

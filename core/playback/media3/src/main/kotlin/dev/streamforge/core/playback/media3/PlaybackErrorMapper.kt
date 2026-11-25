@@ -17,7 +17,9 @@ object PlaybackErrorMapper {
             PlaybackException.ERROR_CODE_TIMEOUT,
             PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
             -> PlaybackErrorCategory.NETWORK
+
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> httpCategory(e)
+
             PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
             PlaybackException.ERROR_CODE_IO_NO_PERMISSION,
             PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED,
@@ -27,25 +29,32 @@ object PlaybackErrorMapper {
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
             PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
             -> PlaybackErrorCategory.PARSING
+
             PlaybackException.ERROR_CODE_DRM_LICENSE_ACQUISITION_FAILED,
             PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED,
             -> PlaybackErrorCategory.DRM_LICENSE_AUTH
+
             PlaybackException.ERROR_CODE_DRM_PROVISIONING_FAILED -> PlaybackErrorCategory.DRM_PROVISIONING
+
             PlaybackException.ERROR_CODE_DRM_DISALLOWED_OPERATION,
             PlaybackException.ERROR_CODE_DRM_CONTENT_ERROR,
             PlaybackException.ERROR_CODE_DRM_SYSTEM_ERROR,
             PlaybackException.ERROR_CODE_DRM_DEVICE_REVOKED,
             -> PlaybackErrorCategory.DRM_SECURITY_LEVEL
+
             PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED -> PlaybackErrorCategory.ENTITLEMENT
+
             PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
             PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
             PlaybackException.ERROR_CODE_DECODING_FAILED,
             PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
             PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
             -> PlaybackErrorCategory.DECODER
+
             PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
             PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
             -> PlaybackErrorCategory.AUDIO_TRACK
+
             else -> PlaybackErrorCategory.UNKNOWN
         }
         return PlaybackErrorInfo(category, e.errorCode, userMessage(category), retryable = category != PlaybackErrorCategory.PARSING && category != PlaybackErrorCategory.ENTITLEMENT)

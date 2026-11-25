@@ -14,8 +14,14 @@ import dev.streamforge.core.model.TitleSummary
 /** Deterministic fixtures shared by unit and UI tests. */
 object TestData {
     fun title(id: String, rank: Int = 2, type: ContentType = ContentType.MOVIE, name: String = id.replaceFirstChar { it.uppercase() }) = TitleSummary(
-        id = id, type = type, name = name, year = 2024, maturity = MaturityRating.fromRank(rank),
-        artwork = Artwork("https://cdn.test/p/$id.jpg", "https://cdn.test/b/$id.jpg"), genreIds = listOf("drama"), runtimeMinutes = 100,
+        id = id,
+        type = type,
+        name = name,
+        year = 2024,
+        maturity = MaturityRating.fromRank(rank),
+        artwork = Artwork("https://cdn.test/p/$id.jpg", "https://cdn.test/b/$id.jpg"),
+        genreIds = listOf("drama"),
+        runtimeMinutes = 100,
     )
 
     val adult = Profile("p-1", "Alex", 3, isKids = false, maxMaturityRank = 4, preferences = ProfilePreferences())

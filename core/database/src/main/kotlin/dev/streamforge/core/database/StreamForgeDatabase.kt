@@ -75,13 +75,17 @@ abstract class StreamForgeDatabase : RoomDatabase() {
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
     @Provides @Singleton
-    fun database(@ApplicationContext context: Context): StreamForgeDatabase =
-        Room.databaseBuilder(context, StreamForgeDatabase::class.java, "streamforge.db").build()
+    fun database(@ApplicationContext context: Context): StreamForgeDatabase = Room.databaseBuilder(context, StreamForgeDatabase::class.java, "streamforge.db").build()
 
     @Provides fun catalogDao(db: StreamForgeDatabase) = db.catalogDao()
+
     @Provides fun profileDao(db: StreamForgeDatabase) = db.profileDao()
+
     @Provides fun watchlistDao(db: StreamForgeDatabase) = db.watchlistDao()
+
     @Provides fun progressDao(db: StreamForgeDatabase) = db.progressDao()
+
     @Provides fun downloadDao(db: StreamForgeDatabase) = db.downloadDao()
+
     @Provides fun qoeDao(db: StreamForgeDatabase) = db.qoeDao()
 }

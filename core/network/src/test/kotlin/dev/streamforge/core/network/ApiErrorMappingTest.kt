@@ -3,10 +3,10 @@ package dev.streamforge.core.network
 import com.google.common.truth.Truth.assertThat
 import dev.streamforge.core.model.DataResult
 import dev.streamforge.core.model.DomainError
-import java.io.IOException
-import java.net.SocketTimeoutException
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import java.io.IOException
+import java.net.SocketTimeoutException
 
 class ApiErrorMappingTest {
     @Test fun `http codes map to domain errors`() {

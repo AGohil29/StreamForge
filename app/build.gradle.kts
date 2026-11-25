@@ -11,7 +11,6 @@ android {
         applicationId = "dev.streamforge"
         versionCode = 1
         versionName = "0.1.0"
-        testInstrumentationRunner = "dev.streamforge.app.HiltTestRunner"
     }
     buildFeatures.buildConfig = true
 
@@ -107,4 +106,16 @@ dependencies {
     androidTestImplementation(projects.core.testing)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.uiautomator)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+}
+
+baselineProfile {
+    // Profiles are generated on a connected device and committed (src/<variant>/generated/baselineProfiles).
+    saveInSrc = true
+    automaticGenerationDuringBuild = false
+}
+
+dependencies {
+    "baselineProfile"(projects.benchmarks)
 }

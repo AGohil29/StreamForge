@@ -61,7 +61,9 @@ interface CatalogDao {
     @Query("SELECT * FROM episode WHERE id = :id")
     suspend fun episode(id: String): EpisodeEntity?
 
-    @Query("DELETE FROM episode WHERE titleId = :titleId") suspend fun deleteEpisodes(titleId: String)
+    @Query("DELETE FROM episode WHERE titleId = :titleId")
+    suspend fun deleteEpisodes(titleId: String)
+
     @Upsert suspend fun upsertEpisodes(episodes: List<EpisodeEntity>)
 
     @Transaction
@@ -71,13 +73,20 @@ interface CatalogDao {
     }
 
     // ---- genres ----
-    @Query("SELECT * FROM genre ORDER BY position") fun observeGenres(): Flow<List<GenreEntity>>
+    @Query("SELECT * FROM genre ORDER BY position")
+    fun observeGenres(): Flow<List<GenreEntity>>
+
     @Upsert suspend fun upsertGenres(genres: List<GenreEntity>)
 
     // ---- home ----
-    @Query("SELECT * FROM home_meta WHERE profileId = :profileId") fun observeHomeMeta(profileId: String): Flow<HomeMetaEntity?>
-    @Query("SELECT * FROM home_meta WHERE profileId = :profileId") suspend fun homeMeta(profileId: String): HomeMetaEntity?
-    @Query("SELECT * FROM rail WHERE profileId = :profileId ORDER BY position") fun observeRails(profileId: String): Flow<List<RailEntity>>
+    @Query("SELECT * FROM home_meta WHERE profileId = :profileId")
+    fun observeHomeMeta(profileId: String): Flow<HomeMetaEntity?>
+
+    @Query("SELECT * FROM home_meta WHERE profileId = :profileId")
+    suspend fun homeMeta(profileId: String): HomeMetaEntity?
+
+    @Query("SELECT * FROM rail WHERE profileId = :profileId ORDER BY position")
+    fun observeRails(profileId: String): Flow<List<RailEntity>>
 
     @Query(
         """SELECT ri.railId AS railId, ri.position AS position, $TITLE_COLUMNS
@@ -86,13 +95,22 @@ interface CatalogDao {
     )
     fun observeRailItems(profileId: String): Flow<List<RailItemWithTitle>>
 
-    @Query("SELECT * FROM title WHERE id = :id") suspend fun title(id: String): TitleEntity?
-    @Query("SELECT * FROM title WHERE id = :id") fun observeTitleUnfiltered(id: String): Flow<TitleEntity?>
+    @Query("SELECT * FROM title WHERE id = :id")
+    suspend fun title(id: String): TitleEntity?
 
-    @Query("DELETE FROM rail WHERE profileId = :profileId") suspend fun deleteRails(profileId: String)
-    @Query("DELETE FROM rail_item WHERE profileId = :profileId") suspend fun deleteRailItems(profileId: String)
+    @Query("SELECT * FROM title WHERE id = :id")
+    fun observeTitleUnfiltered(id: String): Flow<TitleEntity?>
+
+    @Query("DELETE FROM rail WHERE profileId = :profileId")
+    suspend fun deleteRails(profileId: String)
+
+    @Query("DELETE FROM rail_item WHERE profileId = :profileId")
+    suspend fun deleteRailItems(profileId: String)
+
     @Upsert suspend fun upsertRails(rails: List<RailEntity>)
+
     @Upsert suspend fun upsertRailItems(items: List<RailItemEntity>)
+
     @Upsert suspend fun upsertHomeMeta(meta: HomeMetaEntity)
 
     /** Atomic swap so observers never see a half-written home feed. */
@@ -112,7 +130,9 @@ interface CatalogDao {
     )
     fun observeRelated(titleId: String, maxRank: Int): Flow<List<TitleEntity>>
 
-    @Query("DELETE FROM related WHERE titleId = :titleId") suspend fun deleteRelated(titleId: String)
+    @Query("DELETE FROM related WHERE titleId = :titleId")
+    suspend fun deleteRelated(titleId: String)
+
     @Upsert suspend fun upsertRelated(items: List<RelatedEntity>)
 
     @Transaction
@@ -132,8 +152,15 @@ interface CatalogDao {
     suspend fun maxSearchPosition(queryKey: String): Int
 
     @Upsert suspend fun upsertSearchResults(items: List<SearchResultEntity>)
-    @Query("DELETE FROM search_result WHERE queryKey = :queryKey") suspend fun clearSearch(queryKey: String)
-    @Query("SELECT * FROM search_remote_key WHERE queryKey = :queryKey") suspend fun remoteKey(queryKey: String): SearchRemoteKeyEntity?
+
+    @Query("DELETE FROM search_result WHERE queryKey = :queryKey")
+    suspend fun clearSearch(queryKey: String)
+
+    @Query("SELECT * FROM search_remote_key WHERE queryKey = :queryKey")
+    suspend fun remoteKey(queryKey: String): SearchRemoteKeyEntity?
+
     @Upsert suspend fun upsertRemoteKey(key: SearchRemoteKeyEntity)
-    @Query("DELETE FROM search_remote_key WHERE queryKey = :queryKey") suspend fun clearRemoteKey(queryKey: String)
+
+    @Query("DELETE FROM search_remote_key WHERE queryKey = :queryKey")
+    suspend fun clearRemoteKey(queryKey: String)
 }

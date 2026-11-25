@@ -2,12 +2,12 @@ package dev.streamforge.core.network.auth
 
 import dev.streamforge.core.common.Clock
 import dev.streamforge.core.security.TokenStore
-import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
+import javax.inject.Inject
 
 private const val PROACTIVE_REFRESH_WINDOW_MS = 30_000L
 

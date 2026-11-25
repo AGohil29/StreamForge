@@ -97,17 +97,19 @@ class QoeCollector(
                 }
                 emit(QoeEvent.BufferingStarted(now(), cause))
             }
+
             Player.STATE_READY -> {
                 emit(QoeEvent.BufferingEnded(now()))
                 seekPending = false
             }
+
             Player.STATE_ENDED -> emit(QoeEvent.Completed(now()))
+
             else -> Unit
         }
     }
 
-    override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) =
-        emit(QoeEvent.PlayingChanged(now(), isPlaying))
+    override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) = emit(QoeEvent.PlayingChanged(now(), isPlaying))
 
     override fun onPositionDiscontinuity(eventTime: AnalyticsListener.EventTime, oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
         if (reason == Player.DISCONTINUITY_REASON_SEEK) {
@@ -154,5 +156,4 @@ class QoeCollector(
     override fun onDrmKeysLoaded(eventTime: AnalyticsListener.EventTime) {
         drmAcquiredAt?.let { emit(QoeEvent.StartupPhase(now(), "drm_license", now() - it)) }
     }
-
 }

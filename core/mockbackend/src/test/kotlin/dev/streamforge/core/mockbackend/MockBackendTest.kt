@@ -14,7 +14,10 @@ import kotlinx.serialization.json.Json
 import org.junit.Test
 
 class MockBackendTest {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
     private var now = 1_000_000L
     private val clock = object : Clock {
         override fun nowEpochMs() = now

@@ -41,12 +41,12 @@ import dev.streamforge.core.model.Profile
 import dev.streamforge.core.model.ProfilePreferences
 import dev.streamforge.core.navigation.CreditsKey
 import dev.streamforge.core.navigation.LocalNavigator
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class SettingsUiState(val profile: Profile? = null, val app: AppSettings = AppSettings())
 

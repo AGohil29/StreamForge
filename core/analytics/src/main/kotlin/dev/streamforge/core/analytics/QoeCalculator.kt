@@ -102,8 +102,11 @@ object QoeCalculator {
         for (e in sorted) {
             when (e) {
                 is QoeEvent.PlayRequested -> if (requestAt == null) requestAt = e.atMs
+
                 is QoeEvent.StartupPhase -> phases[e.phase] = e.durationMs
+
                 is QoeEvent.FirstFrameRendered -> if (firstFrameAt == null) firstFrameAt = e.atMs
+
                 is QoeEvent.BufferingStarted -> {
                     closeBuffering(e.atMs)
                     // Buffering before the first frame is startup, never a rebuffer.
@@ -112,7 +115,9 @@ object QoeCalculator {
                     bufferingSince = e.atMs
                     bufferingCause = cause
                 }
+
                 is QoeEvent.BufferingEnded -> closeBuffering(e.atMs)
+
                 is QoeEvent.PlayingChanged -> {
                     if (e.isPlaying) {
                         if (playingSince == null) playingSince = e.atMs
@@ -121,30 +126,43 @@ object QoeCalculator {
                         playingSince = null
                     }
                 }
+
                 is QoeEvent.Seek -> Unit
+
                 is QoeEvent.VideoFormatChanged -> {
                     closePlaying(e.atMs)
                     currentHeight?.let { prev ->
-                        if (e.height > prev) up++ else if (e.height < prev) down++
+                        if (e.height > prev) {
+                            up++
+                        } else if (e.height < prev) {
+                            down++
+                        }
                     }
                     currentBitrate = e.bitrate.takeIf { it > 0 }
                     currentHeight = e.height
                     maxHeight = maxOf(maxHeight ?: 0, e.height)
                 }
+
                 is QoeEvent.BandwidthEstimate -> Unit
+
                 is QoeEvent.FrameCounters -> {
                     rendered = e.rendered
                     dropped = e.dropped
                 }
+
                 is QoeEvent.Error -> {
                     errors++
                     if (e.fatal) {
                         if (firstFrameAt == null) fatalBeforeStart = true else fatalAfterStart = true
                     }
                 }
+
                 is QoeEvent.RecoveryAttempt -> recoveries++
+
                 is QoeEvent.NetworkChanged -> networkChanges++
+
                 is QoeEvent.Completed -> completed = true
+
                 is QoeEvent.SessionEnded -> {
                     closePlaying(e.atMs)
                     playingSince = null

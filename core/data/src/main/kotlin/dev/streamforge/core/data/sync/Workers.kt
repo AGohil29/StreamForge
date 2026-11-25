@@ -41,8 +41,11 @@ class UserDataSyncWorker @AssistedInject constructor(
             }
             when {
                 r is DataResult.Success && item.syncState == SyncState.PENDING_DELETE -> watchlist.delete(item.profileId, item.titleId)
+
                 r is DataResult.Success -> watchlist.setSyncState(item.profileId, item.titleId, SyncState.SYNCED)
+
                 (r as DataResult.Failure).error.retryable -> transientFailure = true
+
                 else -> {
                     Timber.w("Watchlist change rejected (${r.error}); rolling back")
                     if (item.syncState == SyncState.PENDING_UPSERT) {
@@ -80,6 +83,7 @@ class AnalyticsUploadWorker @AssistedInject constructor(
                 qoe.deleteOutbox(batch.map { it.id })
                 Result.success()
             }
+
             is DataResult.Failure -> {
                 qoe.bumpAttempts(batch.map { it.id })
                 if (r.error.retryable && runAttemptCount < 5) Result.retry() else Result.success()

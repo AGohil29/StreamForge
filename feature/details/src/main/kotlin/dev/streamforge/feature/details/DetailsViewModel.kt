@@ -61,7 +61,9 @@ class DetailsViewModel @AssistedInject constructor(
     private val downloadRepo: DownloadRepository,
     private val settings: SettingsRepository,
 ) : ViewModel() {
-    @AssistedFactory interface Factory { fun create(titleId: String): DetailsViewModel }
+    @AssistedFactory interface Factory {
+        fun create(titleId: String): DetailsViewModel
+    }
 
     private val local = MutableStateFlow(LocalState())
 
@@ -94,7 +96,9 @@ class DetailsViewModel @AssistedInject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailsUiState())
 
-    init { refresh() }
+    init {
+        refresh()
+    }
 
     fun refresh() {
         viewModelScope.launch {

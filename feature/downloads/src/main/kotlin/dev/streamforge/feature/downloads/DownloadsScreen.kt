@@ -50,15 +50,15 @@ import dev.streamforge.core.model.StorageInfo
 import dev.streamforge.core.navigation.LocalNavigator
 import dev.streamforge.core.navigation.PlayerKey
 import dev.streamforge.core.ui.SfImage
-import java.text.DateFormat
-import java.util.Date
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
+import javax.inject.Inject
 
 data class DownloadsUiState(val items: List<DownloadItem> = emptyList(), val settings: AppSettings = AppSettings(), val storage: StorageInfo? = null)
 
@@ -71,13 +71,18 @@ class DownloadsViewModel @Inject constructor(
     val state: StateFlow<DownloadsUiState> = combine(repo.downloads, settingsRepo.settings, storage, ::DownloadsUiState)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadsUiState())
 
-    init { refreshStorage() }
+    init {
+        refreshStorage()
+    }
 
     fun refreshStorage() = viewModelScope.launch { storage.value = repo.storageInfo() }
     fun pause(id: String) = viewModelScope.launch { repo.pause(id) }
     fun resume(id: String) = viewModelScope.launch { repo.resume(id) }
     fun retry(id: String) = viewModelScope.launch { repo.retry(id) }
-    fun remove(id: String) = viewModelScope.launch { repo.remove(id); refreshStorage() }
+    fun remove(id: String) = viewModelScope.launch {
+        repo.remove(id)
+        refreshStorage()
+    }
     fun setWifiOnly(v: Boolean) = viewModelScope.launch { settingsRepo.setDownloadOnWifiOnly(v) }
 }
 
@@ -144,9 +149,13 @@ private fun DownloadRow(item: DownloadItem, onPlay: () -> Unit, onPause: () -> U
         when (item.state) {
             DownloadState.DOWNLOADING, DownloadState.QUEUED, DownloadState.WAITING_FOR_REQUIREMENTS ->
                 IconButton(onClick = onPause) { Icon(SfIcons.Pause, "Pause download", tint = ForgeColors.Bone) }
+
             DownloadState.PAUSED -> IconButton(onClick = onResume) { Icon(SfIcons.Play, "Resume download", tint = ForgeColors.Bone) }
+
             DownloadState.FAILED -> IconButton(onClick = onRetry) { Icon(SfIcons.Replay, "Retry download", tint = ForgeColors.Bone) }
+
             DownloadState.COMPLETED -> IconButton(onClick = onPlay) { Icon(SfIcons.Play, "Play offline", tint = ForgeColors.Ember) }
+
             else -> Unit
         }
         IconButton(onClick = onRemove) { Icon(SfIcons.Delete, "Delete download", tint = ForgeColors.Fog) }

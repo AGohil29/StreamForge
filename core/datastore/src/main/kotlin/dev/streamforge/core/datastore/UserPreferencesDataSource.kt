@@ -14,10 +14,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.streamforge.core.domain.repository.AppSettings
 import dev.streamforge.core.model.DownloadQuality
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private val Context.userPrefs: DataStore<Preferences> by preferencesDataStore(name = "sf_user_prefs")
 

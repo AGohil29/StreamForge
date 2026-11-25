@@ -18,10 +18,10 @@ import dev.streamforge.core.model.ContinueWatchingItem
 import dev.streamforge.core.model.DownloadQuality
 import dev.streamforge.core.model.PlaybackProgress
 import dev.streamforge.core.model.TitleSummary
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Optimistic watchlist: the local write is the UI's truth immediately; the sync worker pushes it.
@@ -52,23 +52,21 @@ class PlaybackProgressRepositoryImpl @Inject constructor(
     private val sync: SyncScheduler,
 ) : PlaybackProgressRepository {
 
-    override fun continueWatching(profileId: String, maxMaturityRank: Int): Flow<List<ContinueWatchingItem>> =
-        dao.observeContinueWatching(profileId, maxMaturityRank).map { rows ->
-            rows.map { row ->
-                ContinueWatchingItem(
-                    contentId = row.progress.contentId,
-                    title = row.title.toSummary(),
-                    episodeLabel = row.progress.episodeLabel,
-                    positionMs = row.progress.positionMs,
-                    durationMs = row.progress.durationMs,
-                )
-            }
+    override fun continueWatching(profileId: String, maxMaturityRank: Int): Flow<List<ContinueWatchingItem>> = dao.observeContinueWatching(profileId, maxMaturityRank).map { rows ->
+        rows.map { row ->
+            ContinueWatchingItem(
+                contentId = row.progress.contentId,
+                title = row.title.toSummary(),
+                episodeLabel = row.progress.episodeLabel,
+                positionMs = row.progress.positionMs,
+                durationMs = row.progress.durationMs,
+            )
         }
+    }
 
     override fun progress(profileId: String, contentId: String): Flow<PlaybackProgress?> = dao.observe(profileId, contentId).map { it?.toModel() }
 
-    override fun progressForTitle(profileId: String, titleId: String): Flow<List<PlaybackProgress>> =
-        dao.observeForTitle(profileId, titleId).map { l -> l.map { it.toModel() } }
+    override fun progressForTitle(profileId: String, titleId: String): Flow<List<PlaybackProgress>> = dao.observeForTitle(profileId, titleId).map { l -> l.map { it.toModel() } }
 
     override suspend fun saveProgress(profileId: String, progress: PlaybackProgress) {
         val episode = if (progress.contentId != progress.titleId) catalogDao.episode(progress.contentId) else null

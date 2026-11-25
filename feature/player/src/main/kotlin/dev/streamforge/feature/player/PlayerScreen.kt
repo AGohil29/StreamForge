@@ -169,6 +169,7 @@ private fun PhaseMessage(s: PlaybackSnapshot, onRetry: () -> Unit, onBack: () ->
             color = ForgeColors.Bone,
             modifier = modifier.padding(top = 120.dp).background(Color.Black.copy(alpha = 0.6f)).padding(12.dp).testTag("waiting_network"),
         )
+
         is PlaybackPhase.Failed -> Column(
             modifier.widthIn(max = 420.dp).background(ForgeColors.Coal.copy(alpha = 0.92f), MaterialTheme.shapes.medium).padding(24.dp).testTag("player_error"),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -181,6 +182,7 @@ private fun PhaseMessage(s: PlaybackSnapshot, onRetry: () -> Unit, onBack: () ->
                 SfSecondaryButton("Back", onClick = onBack)
             }
         }
+
         else -> Unit
     }
 }
@@ -233,13 +235,28 @@ private fun Controls(
                 when (sheet) {
                     "speed" -> {
                         SheetTitle("Playback speed")
-                        listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { sp -> Option("${sp}x", s.speed == sp) { viewModel.setSpeed(sp); sheet = null } }
+                        listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { sp ->
+                            Option("${sp}x", s.speed == sp) {
+                                viewModel.setSpeed(sp)
+                                sheet = null
+                            }
+                        }
                     }
+
                     "quality" -> {
                         SheetTitle("Video quality")
-                        Option("Auto (adaptive)", s.selectedQuality == null) { viewModel.selectQuality(null); sheet = null }
-                        s.videoQualities.forEach { q -> Option("${q.label} · ${q.bitrate / 1000} kbps", s.selectedQuality?.height == q.height) { viewModel.selectQuality(q); sheet = null } }
+                        Option("Auto (adaptive)", s.selectedQuality == null) {
+                            viewModel.selectQuality(null)
+                            sheet = null
+                        }
+                        s.videoQualities.forEach { q ->
+                            Option("${q.label} · ${q.bitrate / 1000} kbps", s.selectedQuality?.height == q.height) {
+                                viewModel.selectQuality(q)
+                                sheet = null
+                            }
+                        }
                     }
+
                     "tracks" -> {
                         SheetTitle("Audio")
                         if (s.audioTracks.isEmpty()) Text("Default audio", color = ForgeColors.Fog)
@@ -263,8 +280,14 @@ private fun SeekBar(s: PlaybackSnapshot, onSeekTo: (Long) -> Unit) {
     val value = if (dragging) dragValue else (s.positionMs.toFloat() / duration).coerceIn(0f, 1f)
     Slider(
         value = value,
-        onValueChange = { dragging = true; dragValue = it },
-        onValueChangeFinished = { onSeekTo((dragValue * duration).toLong()); dragging = false },
+        onValueChange = {
+            dragging = true
+            dragValue = it
+        },
+        onValueChangeFinished = {
+            onSeekTo((dragValue * duration).toLong())
+            dragging = false
+        },
         colors = SliderDefaults.colors(thumbColor = ForgeColors.Ember, activeTrackColor = ForgeColors.Ember, inactiveTrackColor = ForgeColors.Bone.copy(alpha = 0.3f)),
         modifier = Modifier.fillMaxWidth().testTag("seek_bar").semantics { contentDescription = "Seek, ${format(s.positionMs)} of ${format(s.durationMs)}" },
     )

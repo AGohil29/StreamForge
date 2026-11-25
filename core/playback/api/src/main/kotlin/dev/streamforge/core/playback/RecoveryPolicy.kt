@@ -43,18 +43,25 @@ class RecoveryPolicy(
         return when (category) {
             PlaybackErrorCategory.NETWORK ->
                 RecoveryDecision.Retry(category, if (isOnline) backoff else 0, requiresNetwork = true)
+
             PlaybackErrorCategory.HTTP_EXPIRED_URL ->
                 if (attempt <= 1) RecoveryDecision.Retry(category, 0, requiresNetwork = true, refreshPlaybackUrl = true) else RecoveryDecision.Fail
+
             PlaybackErrorCategory.HTTP_SERVER ->
                 if (attempt <= 3) RecoveryDecision.Retry(category, backoff, requiresNetwork = true) else RecoveryDecision.Fail
+
             PlaybackErrorCategory.DRM_LICENSE_AUTH, PlaybackErrorCategory.DRM_PROVISIONING ->
                 if (attempt <= 1) RecoveryDecision.Retry(category, 0, requiresNetwork = true, refreshPlaybackUrl = true) else RecoveryDecision.Fail
+
             PlaybackErrorCategory.DRM_SECURITY_LEVEL ->
                 if (attempt <= 1) RecoveryDecision.Retry(category, 0, capResolution = true) else RecoveryDecision.Fail
+
             PlaybackErrorCategory.DECODER ->
                 if (attempt <= 1) RecoveryDecision.Retry(category, 0, capResolution = true, forceDecoderFallback = true) else RecoveryDecision.Fail
+
             PlaybackErrorCategory.AUDIO_TRACK, PlaybackErrorCategory.UNKNOWN ->
                 if (attempt <= 1) RecoveryDecision.Retry(category, backoff) else RecoveryDecision.Fail
+
             PlaybackErrorCategory.PARSING, PlaybackErrorCategory.ENTITLEMENT -> RecoveryDecision.Fail
         }
     }

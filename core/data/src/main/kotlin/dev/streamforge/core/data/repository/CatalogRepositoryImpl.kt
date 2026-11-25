@@ -36,11 +36,11 @@ import dev.streamforge.core.model.TitleSummary
 import dev.streamforge.core.model.map
 import dev.streamforge.core.network.StreamForgeApi
 import dev.streamforge.core.network.apiCall
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Offline-first catalogue (ADR-06). Room is the single source of truth; network refreshes write to
@@ -113,8 +113,7 @@ class CatalogRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun related(titleId: String, maxMaturityRank: Int): Flow<List<TitleSummary>> =
-        dao.observeRelated(titleId, maxMaturityRank).map { list -> list.map { it.toSummary() } }
+    override fun related(titleId: String, maxMaturityRank: Int): Flow<List<TitleSummary>> = dao.observeRelated(titleId, maxMaturityRank).map { list -> list.map { it.toSummary() } }
 
     @OptIn(ExperimentalPagingApi::class)
     override fun search(query: SearchQuery, maxMaturityRank: Int): Flow<PagingData<TitleSummary>> {
@@ -162,7 +161,9 @@ internal class SearchRemoteMediator(
     override suspend fun load(loadType: LoadType, state: PagingState<Int, TitleEntity>): MediatorResult {
         val cursor = when (loadType) {
             LoadType.REFRESH -> null
+
             LoadType.PREPEND -> return MediatorResult.Success(endOfPaginationReached = true)
+
             LoadType.APPEND -> {
                 val remoteKey = dao.remoteKey(key) ?: return MediatorResult.Success(endOfPaginationReached = false)
                 remoteKey.nextCursor ?: return MediatorResult.Success(endOfPaginationReached = true)
@@ -174,6 +175,7 @@ internal class SearchRemoteMediator(
             }
         ) {
             is DataResult.Failure -> MediatorResult.Error(DomainErrorException(r.error))
+
             is DataResult.Success -> {
                 val now = clock.nowEpochMs()
                 if (loadType == LoadType.REFRESH) {

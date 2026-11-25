@@ -38,10 +38,6 @@ import dev.streamforge.core.playback.PlaybackEvent
 import dev.streamforge.core.playback.PlaybackPhase
 import dev.streamforge.core.playback.PlaybackStateMachine
 import dev.streamforge.core.playback.StatsForNerds
-import java.util.Optional
-import java.util.UUID
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -54,6 +50,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.util.Optional
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Session-side state the UI cannot get from a MediaController (state machine phase, stats, spec). */
 data class SessionSideState(
@@ -142,6 +142,7 @@ class PlaybackCoordinator @Inject constructor(
     }
 
     // ---------------------------------------------------------------- resolution (session callback)
+
     /** Resolves a content id into a fully configured MediaItem. Never trusts URIs from controllers (D1). */
     suspend fun resolve(contentId: String, forceRefresh: Boolean = false): MediaItem? {
         val cached = resolved[contentId]
@@ -163,6 +164,7 @@ class PlaybackCoordinator @Inject constructor(
                 while (resolved.size > 12) resolved.remove(resolved.keys.first())
                 item
             }
+
             is DataResult.Failure -> {
                 val info = PlaybackErrorInfo(
                     category = if (r.error is DomainError.Forbidden || r.error == DomainError.NotFound) PlaybackErrorCategory.ENTITLEMENT else PlaybackErrorCategory.NETWORK,
@@ -247,9 +249,13 @@ class PlaybackCoordinator @Inject constructor(
                     dispatch(PlaybackEvent.RetryTimerFired)
                 }
             }
+
             PlaybackEffect.CancelRetry -> retryJob?.cancel()
+
             is PlaybackEffect.ReportRecovery -> collector?.recovery(effect.category.name, effect.attempt)
+
             is PlaybackEffect.ReportFatal -> Timber.w("Playback failed permanently: ${effect.error.category} (${effect.error.code})")
+
             is PlaybackEffect.Reprepare -> reprepare(effect)
         }
     }
@@ -279,12 +285,15 @@ class PlaybackCoordinator @Inject constructor(
             val exo = player ?: return
             when (playbackState) {
                 Player.STATE_BUFFERING -> dispatch(PlaybackEvent.PlayerBuffering)
+
                 Player.STATE_READY -> dispatch(PlaybackEvent.PlayerReady(exo.playWhenReady))
+
                 Player.STATE_ENDED -> {
                     dispatch(PlaybackEvent.PlayerEnded)
                     persistProgress(force = true, completed = true)
                     endSession(EndReason.COMPLETED)
                 }
+
                 else -> Unit
             }
         }

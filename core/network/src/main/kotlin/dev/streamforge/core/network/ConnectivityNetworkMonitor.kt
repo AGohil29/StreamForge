@@ -7,11 +7,11 @@ import android.net.NetworkCapabilities
 import dev.streamforge.core.domain.repository.NetworkMonitor
 import dev.streamforge.core.model.NetworkStatus
 import dev.streamforge.core.model.NetworkTransport
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Process-wide connectivity state from the default network callback (no polling). */
 @Singleton

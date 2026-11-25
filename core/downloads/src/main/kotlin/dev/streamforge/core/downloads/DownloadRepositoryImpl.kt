@@ -32,11 +32,6 @@ import dev.streamforge.core.network.apiCall
 import dev.streamforge.core.network.dto.PlaybackDto
 import dev.streamforge.core.playback.media3.MediaItemFactory
 import dev.streamforge.core.playback.media3.OfflineLicenseLookup
-import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -53,6 +48,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import timber.log.Timber
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Two sources, one view: Media3's DownloadIndex owns bytes and transfer state (it survives process
@@ -97,8 +97,12 @@ class DownloadRepositoryImpl @Inject constructor(
             out
         }
         val listener = object : DownloadManager.Listener {
-            override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) { launch { send(snapshot()) } }
-            override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) { launch { send(snapshot()) } }
+            override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) {
+                launch { send(snapshot()) }
+            }
+            override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) {
+                launch { send(snapshot()) }
+            }
         }
         launch(Dispatchers.Main) { manager.addListener(listener) }
         send(snapshot())
@@ -164,34 +168,33 @@ class DownloadRepositoryImpl @Inject constructor(
         keySetId?.let { keySets[contentId] = it }
         components.setBudgetExhausted(false)
         // Started from a foreground UI action: allowed to start a dataSync FGS on Android 12+.
-        DownloadService.sendAddDownload(context, StreamForgeDownloadService::class.java, request, /* foreground= */ true)
+        DownloadService.sendAddDownload(context, StreamForgeDownloadService::class.java, request, true) // foreground = true
         return DataResult.Success(Unit)
     }
 
-    private suspend fun buildRequest(item: MediaItem, quality: DownloadQuality, widevine: Boolean, licenseUrl: String?): Pair<DownloadRequest, ByteArray?> =
-        withContext(Dispatchers.Main) {
-            val helper = DownloadHelper.forMediaItem(context, item, DefaultRenderersFactory(context), components.infra.playbackDataSourceFactory)
-            try {
-                suspendCancellableCoroutine { cont ->
-                    helper.prepare(object : DownloadHelper.Callback {
-                        override fun onPrepared(helper: DownloadHelper, tracksInfoAvailable: Boolean) = cont.resume(Unit)
-                        override fun onPrepareError(helper: DownloadHelper, e: java.io.IOException) = cont.resumeWithException(e)
-                    })
-                }
-                val params = DownloadHelper.getDefaultTrackSelectorParameters(context).buildUpon()
-                    .setMaxVideoSize(Int.MAX_VALUE, quality.maxVideoHeight)
-                    .setPreferredAudioLanguages(*arrayOf("en"))
-                    .build()
-                for (period in 0 until helper.periodCount) helper.replaceTrackSelections(period, params)
-                var keySetId: ByteArray? = null
-                if (widevine && licenseUrl != null) {
-                    keySetId = withContext(Dispatchers.IO) { downloadWidevineLicense(helper, licenseUrl) }
-                }
-                helper.getDownloadRequest(item.mediaId, null).copyWithKeySetId(keySetId) to keySetId
-            } finally {
-                helper.release()
+    private suspend fun buildRequest(item: MediaItem, quality: DownloadQuality, widevine: Boolean, licenseUrl: String?): Pair<DownloadRequest, ByteArray?> = withContext(Dispatchers.Main) {
+        val helper = DownloadHelper.forMediaItem(context, item, DefaultRenderersFactory(context), components.infra.playbackDataSourceFactory)
+        try {
+            suspendCancellableCoroutine { cont ->
+                helper.prepare(object : DownloadHelper.Callback {
+                    override fun onPrepared(helper: DownloadHelper, tracksInfoAvailable: Boolean) = cont.resume(Unit)
+                    override fun onPrepareError(helper: DownloadHelper, e: java.io.IOException) = cont.resumeWithException(e)
+                })
             }
+            val params = DownloadHelper.getDefaultTrackSelectorParameters(context).buildUpon()
+                .setMaxVideoSize(Int.MAX_VALUE, quality.maxVideoHeight)
+                .setPreferredAudioLanguages(*arrayOf("en"))
+                .build()
+            for (period in 0 until helper.periodCount) helper.replaceTrackSelections(period, params)
+            var keySetId: ByteArray? = null
+            if (widevine && licenseUrl != null) {
+                keySetId = withContext(Dispatchers.IO) { downloadWidevineLicense(helper, licenseUrl) }
+            }
+            helper.getDownloadRequest(item.mediaId, null).copyWithKeySetId(keySetId) to keySetId
+        } finally {
+            helper.release()
         }
+    }
 
     /** Offline Widevine licence (investigation gate M8). Returns null if no DRM format is found or the server refuses. */
     private fun downloadWidevineLicense(helper: DownloadHelper, licenseUrl: String): ByteArray? {
@@ -210,8 +213,7 @@ class DownloadRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun pause(contentId: String) =
-        DownloadService.sendSetStopReason(context, StreamForgeDownloadService::class.java, contentId, STOP_REASON_USER, false)
+    override suspend fun pause(contentId: String) = DownloadService.sendSetStopReason(context, StreamForgeDownloadService::class.java, contentId, STOP_REASON_USER, false)
 
     override suspend fun resume(contentId: String) {
         components.setBudgetExhausted(false)
@@ -281,7 +283,9 @@ class DownloadRepositoryImpl @Inject constructor(
         val now = clock.nowEpochMs()
         val state = when {
             isExpired(now) -> DownloadState.EXPIRED
+
             d == null -> DownloadState.QUEUED
+
             else -> when (d.state) {
                 Download.STATE_QUEUED, Download.STATE_RESTARTING -> if (notMet != 0) DownloadState.WAITING_FOR_REQUIREMENTS else DownloadState.QUEUED
                 Download.STATE_DOWNLOADING -> if (components.budgetExhausted.value) DownloadState.PAUSED else DownloadState.DOWNLOADING
@@ -304,7 +308,13 @@ class DownloadRepositoryImpl @Inject constructor(
             bytesDownloaded = d?.bytesDownloaded ?: 0,
             quality = runCatching { DownloadQuality.valueOf(quality) }.getOrDefault(DownloadQuality.STANDARD),
             expiresAtEpochMs = expiresAt,
-            failureReason = if (d?.state == Download.STATE_FAILED) "Download failed. Tap retry." else if (components.budgetExhausted.value) "Paused by Android's background limit. Open the app to resume." else null,
+            failureReason = if (d?.state == Download.STATE_FAILED) {
+                "Download failed. Tap retry."
+            } else if (components.budgetExhausted.value) {
+                "Paused by Android's background limit. Open the app to resume."
+            } else {
+                null
+            },
         )
     }
 

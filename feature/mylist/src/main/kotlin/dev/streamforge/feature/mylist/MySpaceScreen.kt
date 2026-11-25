@@ -44,8 +44,6 @@ import dev.streamforge.core.navigation.SettingsKey
 import dev.streamforge.core.ui.PosterCard
 import dev.streamforge.core.ui.ProfileAvatar
 import dev.streamforge.core.ui.TitleRail
-import java.util.Optional
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +51,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import java.util.Optional
+import javax.inject.Inject
 
 data class MySpaceUiState(val profile: Profile? = null, val watchlist: List<TitleSummary> = emptyList(), val history: List<TitleSummary> = emptyList(), val devToolsAvailable: Boolean = false)
 

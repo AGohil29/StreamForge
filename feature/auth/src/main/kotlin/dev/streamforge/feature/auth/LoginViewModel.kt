@@ -8,13 +8,13 @@ import dev.streamforge.core.domain.usecase.ValidateCredentialsUseCase
 import dev.streamforge.core.model.AuthState
 import dev.streamforge.core.model.DataResult
 import dev.streamforge.core.model.DomainError
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class LoginUiState(
     val email: String = "",

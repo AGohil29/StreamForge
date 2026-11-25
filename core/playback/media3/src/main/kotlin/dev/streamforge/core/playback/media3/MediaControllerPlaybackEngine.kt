@@ -19,8 +19,6 @@ import dev.streamforge.core.playback.PlaybackEngine
 import dev.streamforge.core.playback.PlaybackSnapshot
 import dev.streamforge.core.playback.TrackOption
 import dev.streamforge.core.playback.VideoQualityOption
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -33,6 +31,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Values that only the controller knows (positions, tracks); merged with service-side state. */
 private data class ControllerState(
@@ -131,11 +131,21 @@ class MediaControllerPlaybackEngine @Inject constructor(
         c.playWhenReady = playWhenReady
     }
 
-    override fun play() { controller?.play() }
-    override fun pause() { controller?.pause() }
-    override fun seekTo(positionMs: Long) { controller?.seekTo(positionMs.coerceAtLeast(0)) }
-    override fun seekBy(deltaMs: Long) { controller?.let { it.seekTo((it.currentPosition + deltaMs).coerceIn(0, maxOf(0, it.duration))) } }
-    override fun setSpeed(speed: Float) { controller?.playbackParameters = PlaybackParameters(speed) }
+    override fun play() {
+        controller?.play()
+    }
+    override fun pause() {
+        controller?.pause()
+    }
+    override fun seekTo(positionMs: Long) {
+        controller?.seekTo(positionMs.coerceAtLeast(0))
+    }
+    override fun seekBy(deltaMs: Long) {
+        controller?.let { it.seekTo((it.currentPosition + deltaMs).coerceIn(0, maxOf(0, it.duration))) }
+    }
+    override fun setSpeed(speed: Float) {
+        controller?.playbackParameters = PlaybackParameters(speed)
+    }
 
     override fun selectVideoQuality(option: VideoQualityOption?) = updateParams { c, b ->
         if (option == null) {
@@ -171,7 +181,9 @@ class MediaControllerPlaybackEngine @Inject constructor(
         if (inPip) b.setMaxVideoSize(Int.MAX_VALUE, windowHeightPx.coerceAtLeast(240)) else b.setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
     }
 
-    override fun onBackgrounded() { controller?.pause() }
+    override fun onBackgrounded() {
+        controller?.pause()
+    }
 
     private fun updateParams(block: (MediaController, androidx.media3.common.TrackSelectionParameters.Builder) -> Unit) {
         val c = controller ?: return
@@ -181,8 +193,12 @@ class MediaControllerPlaybackEngine @Inject constructor(
     }
 
     private val listener = object : Player.Listener {
-        override fun onTracksChanged(tracks: Tracks) { controller?.let { refreshTracks(tracks, it) } }
-        override fun onEvents(player: Player, events: Player.Events) { controller?.let { updatePositions(it) } }
+        override fun onTracksChanged(tracks: Tracks) {
+            controller?.let { refreshTracks(tracks, it) }
+        }
+        override fun onEvents(player: Player, events: Player.Events) {
+            controller?.let { updatePositions(it) }
+        }
     }
 
     private fun updatePositions(c: MediaController) = controllerState.update {
@@ -208,10 +224,18 @@ class MediaControllerPlaybackEngine @Inject constructor(
                 val f = g.getTrackFormat(ti)
                 when (g.type) {
                     C.TRACK_TYPE_VIDEO -> if (f.height > 0) qualities += VideoQualityOption(f.height, f.bitrate, gi, ti)
+
                     C.TRACK_TYPE_AUDIO -> TrackOption("a$gi:$ti", f.label ?: languageName(f.language) ?: "Audio ${audio.size + 1}", f.language, gi, ti)
-                        .also { audio += it; if (g.isTrackSelected(ti)) selAudio = it }
+                        .also {
+                            audio += it
+                            if (g.isTrackSelected(ti)) selAudio = it
+                        }
+
                     C.TRACK_TYPE_TEXT -> TrackOption("t$gi:$ti", f.label ?: languageName(f.language) ?: "Subtitles ${text.size + 1}", f.language, gi, ti)
-                        .also { text += it; if (g.isTrackSelected(ti)) selText = it }
+                        .also {
+                            text += it
+                            if (g.isTrackSelected(ti)) selText = it
+                        }
                 }
             }
         }
@@ -231,6 +255,5 @@ class MediaControllerPlaybackEngine @Inject constructor(
         }
     }
 
-    private fun languageName(code: String?): String? =
-        code?.takeIf { it.isNotBlank() && it != "und" }?.let { java.util.Locale.forLanguageTag(it).getDisplayName(java.util.Locale.getDefault()).replaceFirstChar { c -> c.uppercase() } }
+    private fun languageName(code: String?): String? = code?.takeIf { it.isNotBlank() && it != "und" }?.let { java.util.Locale.forLanguageTag(it).getDisplayName(java.util.Locale.getDefault()).replaceFirstChar { c -> c.uppercase() } }
 }

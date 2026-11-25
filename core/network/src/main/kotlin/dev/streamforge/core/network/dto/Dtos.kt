@@ -5,7 +5,9 @@ import kotlinx.serialization.Serializable
 
 // ---- Auth ----
 @Serializable data class LoginRequestDto(val email: String, val password: String)
+
 @Serializable data class RefreshRequestDto(@SerialName("refresh_token") val refreshToken: String)
+
 @Serializable data class LogoutRequestDto(@SerialName("refresh_token") val refreshToken: String)
 
 @Serializable

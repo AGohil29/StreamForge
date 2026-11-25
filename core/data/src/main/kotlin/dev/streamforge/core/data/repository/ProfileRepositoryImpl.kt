@@ -13,14 +13,14 @@ import dev.streamforge.core.model.map
 import dev.streamforge.core.network.StreamForgeApi
 import dev.streamforge.core.network.apiCall
 import dev.streamforge.core.network.dto.CreateProfileDto
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class ProfileRepositoryImpl @Inject constructor(
@@ -43,26 +43,27 @@ class ProfileRepositoryImpl @Inject constructor(
 
     override suspend fun select(profileId: String) = prefs.setActiveProfile(profileId)
 
-    override suspend fun create(name: String, isKids: Boolean): DataResult<Profile> =
-        apiCall { api.createProfile(CreateProfileDto(name.trim(), isKids)) }.map { dto ->
-            val position = (dao.profile(dto.id)?.position) ?: Int.MAX_VALUE / 2
-            dto.toEntity(position).also { dao.upsert(it) }.toModel()
-        }.also { if (it is DataResult.Success) refresh() }
+    override suspend fun create(name: String, isKids: Boolean): DataResult<Profile> = apiCall { api.createProfile(CreateProfileDto(name.trim(), isKids)) }.map { dto ->
+        val position = (dao.profile(dto.id)?.position) ?: Int.MAX_VALUE / 2
+        dto.toEntity(position).also { dao.upsert(it) }.toModel()
+    }.also { if (it is DataResult.Success) refresh() }
 
-    override suspend fun update(profile: Profile): DataResult<Profile> =
-        apiCall { api.updateProfile(profile.id, profile.toDto()) }.map { dto ->
-            val existing = dao.profile(dto.id)
-            val entity = dto.toEntity(existing?.position ?: 0).let { e ->
-                existing?.let { old ->
-                    e.copy(
-                        audioLanguage = old.audioLanguage, subtitleLanguage = old.subtitleLanguage, subtitlesEnabled = old.subtitlesEnabled,
-                        autoplayNext = old.autoplayNext, cellularDataSaver = old.cellularDataSaver,
-                    )
-                } ?: e
-            }
-            dao.upsert(entity)
-            entity.toModel()
+    override suspend fun update(profile: Profile): DataResult<Profile> = apiCall { api.updateProfile(profile.id, profile.toDto()) }.map { dto ->
+        val existing = dao.profile(dto.id)
+        val entity = dto.toEntity(existing?.position ?: 0).let { e ->
+            existing?.let { old ->
+                e.copy(
+                    audioLanguage = old.audioLanguage,
+                    subtitleLanguage = old.subtitleLanguage,
+                    subtitlesEnabled = old.subtitlesEnabled,
+                    autoplayNext = old.autoplayNext,
+                    cellularDataSaver = old.cellularDataSaver,
+                )
+            } ?: e
         }
+        dao.upsert(entity)
+        entity.toModel()
+    }
 
     /** Playback preferences are device-local in this version (documented in DATA_FLOW.md). */
     override suspend fun updatePreferences(profileId: String, preferences: ProfilePreferences) {

@@ -13,7 +13,6 @@ import dev.streamforge.core.model.ContentType
 import dev.streamforge.core.model.Genre
 import dev.streamforge.core.model.SearchQuery
 import dev.streamforge.core.model.TitleSummary
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +25,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class SearchUiState(
     val text: String = "",
@@ -61,8 +61,14 @@ class SearchViewModel @Inject constructor(
         .flatMapLatest { (q, rank) -> catalog.search(q, rank) }
         .cachedIn(viewModelScope)
 
-    fun onText(value: String) { saved["q"] = value.take(80) }
-    fun onType(value: ContentType?) { saved["type"] = value?.name }
-    fun onGenre(value: String?) { saved["genre"] = if (genre.value == value) null else value }
+    fun onText(value: String) {
+        saved["q"] = value.take(80)
+    }
+    fun onType(value: ContentType?) {
+        saved["type"] = value?.name
+    }
+    fun onGenre(value: String?) {
+        saved["genre"] = if (genre.value == value) null else value
+    }
     fun onResultOpened() = viewModelScope.launch { history.add(text.value) }
 }

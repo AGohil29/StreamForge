@@ -28,13 +28,13 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.streamforge.core.domain.repository.DevControls
 import dev.streamforge.core.network.di.MediaClient
+import okhttp3.OkHttpClient
 import java.io.File
 import java.io.IOException
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
-import okhttp3.OkHttpClient
 
 /**
  * Shared Media3 plumbing used by both playback and downloads so they agree on cache, network stack
@@ -110,12 +110,14 @@ class ClearKeyRegistry {
     fun keysFor(mediaId: String): ByteArray? = keys[mediaId]
 }
 
+private const val MIN_LOADABLE_RETRIES = 3
+
 /**
  * Chunk-level retries before ExoPlayer surfaces a fatal error: a few quick retries with capped
  * backoff. Longer outages become PlaybackExceptions handled by RecoveryPolicy (spec §8).
  */
 @UnstableApi
-class StreamForgeLoadErrorPolicy : DefaultLoadErrorHandlingPolicy(/* minimumLoadableRetryCount= */ 3) {
+class StreamForgeLoadErrorPolicy : DefaultLoadErrorHandlingPolicy(MIN_LOADABLE_RETRIES) {
     override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
         val base = super.getRetryDelayMsFor(loadErrorInfo)
         return if (base == C.TIME_UNSET) base else minOf(base, 2_000L)
@@ -143,4 +145,3 @@ class FaultInjectingDataSource(private val upstream: DataSource, private val sho
         override fun createDataSource(): DataSource = FaultInjectingDataSource(upstream.createDataSource(), shouldFail)
     }
 }
-

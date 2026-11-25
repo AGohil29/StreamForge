@@ -9,9 +9,9 @@ import dev.streamforge.core.model.PlaybackSpec
 import dev.streamforge.core.network.StreamForgeApi
 import dev.streamforge.core.network.apiCall
 import dev.streamforge.core.network.dto.PlaybackDto
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.serialization.json.Json
 
 /**
  * Resolves a content id to a playable spec. Downloaded content resolves from the spec captured at

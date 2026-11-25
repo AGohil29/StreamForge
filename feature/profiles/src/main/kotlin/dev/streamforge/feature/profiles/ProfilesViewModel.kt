@@ -10,7 +10,6 @@ import dev.streamforge.core.domain.repository.ProfileRepository
 import dev.streamforge.core.model.DataResult
 import dev.streamforge.core.model.DomainError
 import dev.streamforge.core.model.Profile
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class ProfilePickerUiState(val profiles: List<Profile> = emptyList(), val isManaging: Boolean = false, val loading: Boolean = true) {
     val canAdd: Boolean get() = profiles.size < Profile.MAX_PROFILES
@@ -62,7 +62,9 @@ class EditProfileViewModel @AssistedInject constructor(
     private val repo: ProfileRepository,
     @Assisted private val profileId: String?,
 ) : ViewModel() {
-    @AssistedFactory interface Factory { fun create(profileId: String?): EditProfileViewModel }
+    @AssistedFactory interface Factory {
+        fun create(profileId: String?): EditProfileViewModel
+    }
 
     private val _state = MutableStateFlow(EditProfileUiState(isNew = profileId == null))
     val state: StateFlow<EditProfileUiState> = _state.asStateFlow()

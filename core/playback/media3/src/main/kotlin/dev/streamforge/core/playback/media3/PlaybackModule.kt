@@ -15,7 +15,10 @@ import dev.streamforge.core.playback.PreloadCoordinator
 @InstallIn(SingletonComponent::class)
 abstract class PlaybackModule {
     @Binds abstract fun engine(impl: MediaControllerPlaybackEngine): PlaybackEngine
+
     @Binds abstract fun preload(impl: PreloadCoordinatorImpl): PreloadCoordinator
+
     @Binds abstract fun deviceInfo(impl: DeviceMediaInfoImpl): DeviceMediaInfo
+
     @BindsOptionalOf abstract fun offlineLicenses(): OfflineLicenseLookup
 }
