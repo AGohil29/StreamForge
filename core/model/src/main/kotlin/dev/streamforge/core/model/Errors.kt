@@ -27,3 +27,11 @@ inline fun <T, R> DataResult<T>.map(transform: (T) -> R): DataResult<R> = when (
 }
 
 fun <T> DataResult<T>.getOrNull(): T? = (this as? DataResult.Success)?.value
+
+enum class NetworkTransport { WIFI, CELLULAR, ETHERNET, OTHER, NONE }
+
+data class NetworkStatus(val isOnline: Boolean, val transport: NetworkTransport, val isMetered: Boolean) {
+    companion object {
+        val Unknown = NetworkStatus(isOnline = true, transport = NetworkTransport.OTHER, isMetered = false)
+    }
+}
