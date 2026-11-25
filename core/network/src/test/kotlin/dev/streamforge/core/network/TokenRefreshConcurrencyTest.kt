@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import dev.streamforge.core.common.Clock
 import dev.streamforge.core.network.auth.AuthInterceptor
 import dev.streamforge.core.network.auth.SessionEventBus
-import dev.streamforge.core.network.auth.TokenAuthenticator
 import dev.streamforge.core.network.auth.TokenRefresher
 import dev.streamforge.core.security.SessionTokens
 import dev.streamforge.core.security.TokenStore
@@ -23,6 +22,7 @@ import mockwebserver3.RecordedRequest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -89,7 +89,6 @@ class TokenRefreshConcurrencyTest {
         val refresher = TokenRefresher(authApi, store, events, clock)
         val client = OkHttpClient.Builder()
             .addInterceptor(AuthInterceptor(store, refresher, clock))
-            .authenticator(TokenAuthenticator(refresher))
             .build()
         return client to refresher
     }
@@ -137,5 +136,53 @@ class TokenRefreshConcurrencyTest {
 
         assertThat(runBlocking { store.current() }).isNull()
         assertThat(expired).isTrue()
+    }
+}
+
+/**
+ * Regression for the on-device bug: when the 401 comes from an application interceptor (the mock
+ * backend), the refresh-and-retry must still happen.
+ */
+class InterceptorBackendRefreshTest {
+    @Test
+    fun `401 from an in-process interceptor triggers refresh and retry`() {
+        var valid = "a2"
+        var refreshes = 0
+        val fakeBackend = okhttp3.Interceptor { chain ->
+            val req = chain.request()
+            val (code, body) = when {
+                req.url.encodedPath.endsWith("/v1/auth/refresh") -> {
+                    refreshes++
+                    200 to """{"access_token":"a2","refresh_token":"r2","expires_in":900,"account":{"id":"acc","email":"e@x.io","display_name":"E"}}"""
+                }
+                req.header("Authorization") == "Bearer $valid" -> 200 to "{}"
+                else -> 401 to "{}"
+            }
+            okhttp3.Response.Builder().request(req).protocol(okhttp3.Protocol.HTTP_1_1).code(code).message("x")
+                .body(body.toResponseBody()).build()
+        }
+        val clock = object : Clock {
+            override fun nowEpochMs() = 0L
+            override fun elapsedRealtimeMs() = 0L
+        }
+        val store = object : TokenStore {
+            var t: SessionTokens? = SessionTokens("a1", "r1", 10_000_000, "acc", "e@x.io", "E")
+            override val tokens: Flow<SessionTokens?> get() = MutableStateFlow(t)
+            override suspend fun current() = t
+            override suspend fun save(tokens: SessionTokens) { t = tokens }
+            override suspend fun clear() { t = null }
+        }
+        val authApi = Retrofit.Builder().baseUrl("https://api.test/")
+            .client(OkHttpClient.Builder().addInterceptor(fakeBackend).build())
+            .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+            .build().create(AuthApi::class.java)
+        val refresher = TokenRefresher(authApi, store, SessionEventBus(), clock)
+        val client = OkHttpClient.Builder().addInterceptor(AuthInterceptor(store, refresher, clock)).addInterceptor(fakeBackend).build()
+
+        val code = client.newCall(Request.Builder().url("https://api.test/v1/home").build()).execute().use { it.code }
+
+        assertThat(code).isEqualTo(200)
+        assertThat(refreshes).isEqualTo(1)
+        assertThat(valid).isEqualTo("a2")
     }
 }

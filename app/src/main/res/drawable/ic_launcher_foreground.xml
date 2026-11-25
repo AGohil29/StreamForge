@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original StreamForge mark: an ember play-glyph struck from an anvil bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M42,34 L74,54 L42,74 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="42" android:startY="34" android:endX="74" android:endY="74">
+                <item android:offset="0" android:color="#FFFFD08A" />
+                <item android:offset="0.5" android:color="#FFFF8A3D" />
+                <item android:offset="1" android:color="#FFC4501A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFF3F1EC" android:pathData="M34,78 L74,78 L74,82 L34,82 Z" />
+</vector>

@@ -103,3 +103,9 @@ class SettingsRepositoryImpl @Inject constructor(private val prefs: UserPreferen
         prefs.setDownloadQuality(value)
     }
 }
+
+@Singleton
+class SearchHistoryRepositoryImpl @Inject constructor(private val prefs: UserPreferencesDataSource) : dev.streamforge.core.domain.repository.SearchHistoryRepository {
+    override val recent: Flow<List<String>> = prefs.recentSearches
+    override suspend fun add(query: String) = prefs.addRecentSearch(query)
+}

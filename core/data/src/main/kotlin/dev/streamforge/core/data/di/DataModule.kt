@@ -44,6 +44,7 @@ abstract class DataModule {
     @Binds abstract fun playback(impl: PlaybackRepositoryImpl): PlaybackRepository
     @Binds abstract fun settings(impl: SettingsRepositoryImpl): SettingsRepository
     @Binds abstract fun qoe(impl: QoeRepositoryImpl): QoeRepository
+    @Binds abstract fun searchHistory(impl: dev.streamforge.core.data.repository.SearchHistoryRepositoryImpl): dev.streamforge.core.domain.repository.SearchHistoryRepository
     @BindsOptionalOf abstract fun demoCredentials(): DemoCredentials
     @BindsOptionalOf abstract fun devControls(): DevControls
 

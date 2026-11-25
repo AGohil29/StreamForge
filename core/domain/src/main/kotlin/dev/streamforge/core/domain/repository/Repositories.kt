@@ -92,3 +92,8 @@ interface SettingsRepository {
     suspend fun setDownloadOnWifiOnly(value: Boolean)
     suspend fun setDefaultDownloadQuality(value: DownloadQuality)
 }
+
+interface SearchHistoryRepository {
+    val recent: Flow<List<String>>
+    suspend fun add(query: String)
+}

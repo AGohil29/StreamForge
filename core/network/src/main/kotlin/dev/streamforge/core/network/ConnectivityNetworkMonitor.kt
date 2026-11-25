@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import dev.streamforge.core.domain.repository.NetworkMonitor
 import dev.streamforge.core.model.NetworkStatus
 import dev.streamforge.core.model.NetworkTransport
@@ -33,8 +32,6 @@ class ConnectivityNetworkMonitor @Inject constructor(context: Context) : Network
                 }
             },
         )
-        // Keep a request alive so we also learn about validated capability changes.
-        cm.requestNetwork(NetworkRequest.Builder().build(), object : ConnectivityManager.NetworkCallback() {})
     }
 
     private fun currentStatus(): NetworkStatus {

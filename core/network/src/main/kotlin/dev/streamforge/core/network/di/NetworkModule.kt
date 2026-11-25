@@ -17,7 +17,6 @@ import dev.streamforge.core.network.ConnectivityNetworkMonitor
 import dev.streamforge.core.network.StreamForgeApi
 import dev.streamforge.core.network.auth.AuthInterceptor
 import dev.streamforge.core.network.auth.SessionEventBus
-import dev.streamforge.core.network.auth.TokenAuthenticator
 import java.util.Optional
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
@@ -81,12 +80,10 @@ abstract class NetworkModule {
         fun apiClient(
             base: OkHttpClient,
             auth: AuthInterceptor,
-            authenticator: TokenAuthenticator,
             pinner: Optional<CertificatePinner>,
             @BackendInterceptor backend: Optional<Interceptor>,
         ): OkHttpClient = base.newBuilder()
             .addInterceptor(auth)
-            .authenticator(authenticator)
             .apply { pinner.ifPresent { certificatePinner(it) } }
             .apply { backend.ifPresent { addInterceptor(it) } } // last: sees the authed request
             .build()

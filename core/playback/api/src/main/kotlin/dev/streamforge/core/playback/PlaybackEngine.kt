@@ -48,3 +48,19 @@ interface PreloadCoordinator {
     fun setPreloadCandidates(contentIds: List<String>)
     fun clear()
 }
+
+/** Device media capabilities for Stats for nerds and the dev-tools DRM panel. */
+data class DrmCapabilities(
+    val widevineSupported: Boolean,
+    val widevineSecurityLevel: String?,
+    val hdcpLevel: String?,
+    val maxHdcpLevel: String?,
+    val widevineVersion: String?,
+    val clearKeySupported: Boolean,
+    val error: String? = null,
+)
+
+interface DeviceMediaInfo {
+    fun drmCapabilities(): DrmCapabilities
+    val isEmulator: Boolean
+}
