@@ -21,7 +21,6 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
         configureKotlin()
         tasks.withType<Test>().configureEach { useJUnitPlatform() }
         dependencies {
-            add("testImplementation", platform(libs.lib("junit-jupiter")))
             add("testImplementation", libs.lib("junit-jupiter"))
             add("testRuntimeOnly", libs.lib("junit-platform-launcher"))
             add("testImplementation", libs.lib("truth"))

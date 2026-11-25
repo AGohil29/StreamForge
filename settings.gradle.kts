@@ -29,3 +29,9 @@ rootProject.name = "StreamForge"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
+include(":core:common")
+include(":core:model")
+include(":core:domain")
+include(":core:analytics")
+include(":core:playback:api")
+include(":core:designsystem")
