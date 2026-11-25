@@ -66,7 +66,10 @@ class PlayerViewModel @AssistedInject constructor(
         viewModelScope.launch {
             engine.connect()
             // Re-attach without reloading if the service is already playing this content (e.g. after recreation).
-            if (engine.snapshot.value.contentId != contentId) engine.load(contentId, start)
+            val current = engine.snapshot.value
+            val alive = current.phase !is dev.streamforge.core.playback.PlaybackPhase.Released &&
+                current.phase !is dev.streamforge.core.playback.PlaybackPhase.Idle
+            if (current.contentId != contentId || !alive) engine.load(contentId, start)
         }
         viewModelScope.launch {
             engine.snapshot.collect { s ->

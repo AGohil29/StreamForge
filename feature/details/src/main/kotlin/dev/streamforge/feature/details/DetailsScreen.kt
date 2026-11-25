@@ -110,7 +110,7 @@ fun DetailsScreen(
         }
         else -> LazyColumn(Modifier.fillMaxSize().testTag("details_list"), contentPadding = PaddingValues(bottom = 32.dp)) {
             item(key = "header") {
-                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).heightIn(max = 420.dp)) {
+                Box(Modifier.fillMaxWidth().heightIn(max = 300.dp).aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)) {
                     SfImage(d.summary.artwork.backdropUrl, null, Modifier.fillMaxSize())
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to ForgeColors.Ash)))
                     IconButton(onClick = onBack, modifier = Modifier.safeDrawingPadding().padding(4.dp)) {

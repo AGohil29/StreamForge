@@ -23,6 +23,8 @@ enum class MockStream(
     BBB_HLS(
         "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", "HLS",
         "Big Buck Bunny · Mux HLS ladder (CC BY 3.0, Blender Foundation)",
+        // Mock markers (approximate, set by this demo backend — not from the film's metadata).
+        markers = MarkersDto(introStartMs = 2_000, introEndMs = 24_000, creditsStartMs = 546_000),
     ),
     SINTEL_DASH(
         "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd", "DASH",
@@ -31,6 +33,7 @@ enum class MockStream(
     TOS_HLS(
         "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8", "HLS",
         "Tears of Steel · Unified Streaming HLS, multi-language subtitles (CC BY 3.0)",
+        markers = MarkersDto(introStartMs = 2_000, introEndMs = 20_000, creditsStartMs = 670_000),
     ),
     TOS_DASH(
         "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.mpd", "DASH",
@@ -39,16 +42,6 @@ enum class MockStream(
     APPLE_ADVANCED_HLS(
         "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8", "HLS",
         "Apple advanced HLS example · fMP4, alternate audio, WebVTT + CEA-608",
-    ),
-    ANGEL_ONE_DASH(
-        "https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd", "DASH",
-        "Shaka 'Angel One' DASH · 5 audio + 4 subtitle languages",
-        markers = MarkersDto(introStartMs = 2_000, introEndMs = 12_000, creditsStartMs = 48_000),
-    ),
-    ANGEL_ONE_HLS(
-        "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8", "HLS",
-        "Shaka 'Angel One' HLS · multi-audio",
-        markers = MarkersDto(introStartMs = 2_000, introEndMs = 12_000, creditsStartMs = 48_000),
     ),
     DASH_IF_SWITCHING(
         "https://dash.akamaized.net/dash264/TestCasesIOP33/adapatationSetSwitching/5/manifest.mpd", "DASH",
@@ -69,10 +62,10 @@ enum class MockStream(
         drm = DrmDto("WIDEVINE", licenseUrl = "https://cwip-shaka-proxy.appspot.com/no_auth"),
         offlineAllowed = false,
     ),
-    CLEARKEY_ANGEL_ONE(
-        "https://storage.googleapis.com/shaka-demo-assets/angel-one-clearkey/dash.mpd", "DASH",
-        "Shaka 'Angel One' ClearKey (CENC) · keys delivered by the entitlement API",
-        // Public Shaka demo test key (KID taken from the manifest's cenc:default_KID).
-        drm = DrmDto("CLEARKEY", clearKeys = mapOf("feedf00deedeadbeeff0baadf00dd00d" to "00112233445566778899aabbccddeeff")),
+    CLEARKEY_DASHIF(
+        "https://media.axprod.net/TestVectors/v7-MultiDRM-SingleKey/Manifest_1080p_ClearKey.mpd", "DASH",
+        "Tears of Steel · DASH-IF/Axinom test vector v7 · ClearKey (CENC), keys from the entitlement API (CC BY 3.0)",
+        // Public test key published with the DASH-IF/Axinom test vectors (also in the dash.js samples).
+        drm = DrmDto("CLEARKEY", clearKeys = mapOf("9eb4050de44b4802932e27d75083e266" to "166634c675823c235a4a9446fad52e4d")),
     ),
 }

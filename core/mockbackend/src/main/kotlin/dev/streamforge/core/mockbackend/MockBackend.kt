@@ -234,8 +234,8 @@ internal class MockBackend(
         MockCatalog.byId[contentId]?.let { return Triple(it, null, it.stream) }
         val ep = MockCatalog.episodeById(contentId) ?: return null
         val t = MockCatalog.byId.getValue(ep.titleId)
-        // Alternate DASH/HLS across episodes so both pipelines get exercised in a binge session.
-        val stream = if (ep.number % 2 == 0) MockStream.ANGEL_ONE_HLS else MockStream.ANGEL_ONE_DASH
+        // Alternate two CC BY streams across episodes so a binge session switches sources/ladders.
+        val stream = if (ep.number % 2 == 0) MockStream.TOS_HLS else MockStream.BBB_HLS
         return Triple(t, ep, stream)
     }
 

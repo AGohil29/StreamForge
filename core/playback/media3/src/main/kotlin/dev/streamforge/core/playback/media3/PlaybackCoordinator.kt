@@ -137,6 +137,8 @@ class PlaybackCoordinator @Inject constructor(
         retryJob?.cancel()
         player = null
         dispatch(PlaybackEvent.Released)
+        // Forget the session: a later bind must not think this content is still loaded (found on-device).
+        _state.value = SessionSideState(phase = PlaybackPhase.Released)
     }
 
     // ---------------------------------------------------------------- resolution (session callback)
@@ -149,8 +151,14 @@ class PlaybackCoordinator @Inject constructor(
         return when (val r = playbackRepository.resolve(contentId, profile.id)) {
             is DataResult.Success -> {
                 val spec = r.value
-                val keySetId = if (spec.drm.scheme == DrmScheme.WIDEVINE) offlineLicenses.orElse(null)?.keySetIdFor(contentId) else null
-                val item = itemFactory.create(spec, keySetId)
+                val offline = offlineLicenses.orElse(null)
+                val download = offline?.completedDownload(contentId)
+                val keySetId = if (download != null && spec.drm.scheme == DrmScheme.WIDEVINE) offline.keySetIdFor(contentId) else null
+                // A completed download plays only its own renditions from the cache (online or offline);
+                // otherwise ABR could pick a quality that was never downloaded (found on-device).
+                val item = itemFactory.create(spec, keySetId).let { base ->
+                    if (download == null) base else base.buildUpon().setStreamKeys(download.streamKeys).setCustomCacheKey(download.customCacheKey).build()
+                }
                 resolved[contentId] = Resolved(spec, item, clock.nowEpochMs())
                 while (resolved.size > 12) resolved.remove(resolved.keys.first())
                 item
@@ -392,6 +400,9 @@ class PlaybackCoordinator @Inject constructor(
 /** Offline Widevine licences are owned by the downloads module; playback only needs the key set id. */
 interface OfflineLicenseLookup {
     fun keySetIdFor(contentId: String): ByteArray?
+
+    /** Completed download for this content, if any. Playback is restricted to its stream keys. */
+    suspend fun completedDownload(contentId: String): androidx.media3.exoplayer.offline.DownloadRequest?
 
     /** Starts the 48-hour playback window on first offline play (FR-DL-4). */
     fun onPlaybackStarted(contentId: String)

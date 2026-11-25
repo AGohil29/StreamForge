@@ -337,11 +337,12 @@ private fun PlayerWindowEffects(isPlaying: Boolean, secure: Boolean) {
         val insets = WindowCompat.getInsetsController(window, view)
         insets.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         insets.hide(WindowInsetsCompat.Type.systemBars())
-        val previous = activity.requestedOrientation
         if (config.smallestScreenWidthDp < 600) activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         onDispose {
             insets.show(WindowInsetsCompat.Type.systemBars())
-            activity.requestedOrientation = previous
+            // Always hand orientation back to the system/user preference. Restoring a captured
+            // "previous" value is fragile across restores and back-to-back players (found on-device).
+            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }

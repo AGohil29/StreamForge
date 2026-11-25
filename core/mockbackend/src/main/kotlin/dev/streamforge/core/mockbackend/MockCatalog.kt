@@ -29,15 +29,15 @@ internal object MockCatalog {
     fun maturityLabel(rank: Int) = maturity[rank.coerceIn(0, 4)]
 
     private val movieStreams = listOf(
-        MockStream.APPLE_ADVANCED_HLS, MockStream.TOS_DASH, MockStream.ANGEL_ONE_HLS,
-        MockStream.BBB_HLS, MockStream.DASH_IF_SWITCHING, MockStream.ANGEL_ONE_DASH,
+        MockStream.APPLE_ADVANCED_HLS, MockStream.TOS_DASH, MockStream.BBB_HLS,
+        MockStream.DASH_IF_SWITCHING, MockStream.TOS_HLS, MockStream.BBB_DASH,
     )
 
     private fun movie(i: Int, id: String, name: String, year: Int, rank: Int, genres: List<String>, runtime: Int, synopsis: String, cast: List<String>) =
         MockTitle(id, "MOVIE", name, year, rank, genres, runtime, synopsis, cast, movieStreams[i % movieStreams.size])
 
     private fun series(id: String, name: String, year: Int, rank: Int, genres: List<String>, seasons: Int, eps: Int, synopsis: String, cast: List<String>) =
-        MockTitle(id, "SERIES", name, year, rank, genres, null, synopsis, cast, MockStream.ANGEL_ONE_DASH, seasons = seasons, episodesPerSeason = eps)
+        MockTitle(id, "SERIES", name, year, rank, genres, null, synopsis, cast, MockStream.BBB_HLS, seasons = seasons, episodesPerSeason = eps)
 
     val titles: List<MockTitle> = listOf(
         // ---- Open movies (Blender Foundation, Creative Commons Attribution) ----
@@ -67,14 +67,16 @@ internal object MockCatalog {
             "Second Widevine path via the Shaka test proxy. Offline licences are not offered for this asset.",
             emptyList(), MockStream.WIDEVINE_SINTEL, isDemo = false,
             attribution = "Sintel © Blender Foundation · CC BY 3.0. Test asset hosted by the Shaka Player project."),
-        MockTitle("lab-clearkey", "MOVIE", "Angel One · ClearKey", 2016, 0, listOf("lab"), 1,
-            "CENC ClearKey content; keys come from the entitlement API and are applied locally — works on emulators without Widevine.",
-            emptyList(), MockStream.CLEARKEY_ANGEL_ONE),
-        MockTitle("lab-multilang", "MOVIE", "Multi-language Lab", 2016, 0, listOf("lab"), 1,
-            "Five audio languages and four subtitle languages for track-selection testing.",
-            emptyList(), MockStream.ANGEL_ONE_DASH),
+        MockTitle("lab-clearkey", "MOVIE", "ClearKey Lab · Tears of Steel", 2012, 0, listOf("lab"), 1,
+            "CENC ClearKey content (DASH-IF/Axinom test vector); keys come from the entitlement API and are applied locally — works on emulators without Widevine.",
+            emptyList(), MockStream.CLEARKEY_DASHIF, isDemo = false,
+            attribution = "Tears of Steel © 2012 Blender Foundation · CC BY 3.0. Encrypted test vector published by Axinom for DASH-IF interoperability testing."),
+        MockTitle("lab-subtitles", "MOVIE", "Subtitles Lab", 2012, 2, listOf("lab"), 12,
+            "Tears of Steel with multiple subtitle languages for track-selection testing.",
+            emptyList(), MockStream.TOS_DASH, isDemo = false,
+            attribution = "Tears of Steel © 2012 Blender Foundation | mango.blender.org · CC BY 3.0."),
         MockTitle("lab-apple-hls", "MOVIE", "Apple HLS Lab", 2017, 0, listOf("lab"), 10,
-            "fMP4 HLS with alternate audio, WebVTT subtitles and CEA-608 captions.",
+            "Apple's synthetic test pattern: fMP4 HLS with alternate audio renditions, WebVTT subtitles and CEA-608 captions.",
             emptyList(), MockStream.APPLE_ADVANCED_HLS),
         MockTitle("lab-progressive", "MOVIE", "Progressive MP4 Lab", 2019, 0, listOf("lab"), 1,
             "A 10-second progressive MP4 for fast end-of-stream and completion tests.",

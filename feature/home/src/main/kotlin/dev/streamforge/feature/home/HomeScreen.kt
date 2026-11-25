@@ -130,7 +130,7 @@ private fun Hero(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Wide windows (tablets/unfolded) get a cinematic 21:9 hero; phones get 4:5.
         val ratio = if (maxWidth > 600.dp) 21f / 9f else 4f / 5f
-        Box(Modifier.fillMaxWidth().aspectRatio(ratio).heightIn(max = 560.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(max = 560.dp).aspectRatio(ratio, matchHeightConstraintsFirst = true)) {
             if (featured != null) {
                 SfImage(featured.artwork.backdropUrl, contentDescription = null, modifier = Modifier.fillMaxSize())
             }

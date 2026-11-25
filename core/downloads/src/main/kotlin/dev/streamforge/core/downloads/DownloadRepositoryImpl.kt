@@ -264,6 +264,10 @@ class DownloadRepositoryImpl @Inject constructor(
     // ---- OfflineLicenseLookup (used by playback) ----
     override fun keySetIdFor(contentId: String): ByteArray? = keySets[contentId]
 
+    override suspend fun completedDownload(contentId: String): DownloadRequest? = withContext(Dispatchers.IO) {
+        manager.downloadIndex.getDownload(contentId)?.takeIf { it.state == Download.STATE_COMPLETED }?.request
+    }
+
     override fun onPlaybackStarted(contentId: String) {
         appScope.launch { dao.markFirstPlayed(contentId, clock.nowEpochMs()) }
     }
