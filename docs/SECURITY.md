@@ -19,7 +19,7 @@
 
 ## What a client cannot protect
 Clear (non-DRM) downloads on a rooted device; memory inspection; a repackaged APK; screen recording via external
-cameras. Real protection needs DRM with hardware-backed secure decode (Widevine L1 — the emulator is L3), short-lived
+cameras. Real protection needs DRM with hardware-backed secure decode (Widevine L1 — verified on the moto g37 power; the emulator is L3), short-lived
 signed URLs and server-side entitlement checks. Play Integrity / root detection are out of scope (they require Play
 Console and server-side verdict verification to be meaningful).
 

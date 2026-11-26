@@ -26,9 +26,9 @@ portfolio focused on playback and media-platform engineering.
 ## Non-functional targets (engineering goals, not guarantees)
 | ID | Target | Status |
 |---|---|---|
-| PERF-1 | Cold start TTID < 600 ms on the physical device (release + Baseline Profile, median ≥ 10 runs) | Not measured on device yet — see PERFORMANCE.md |
-| PERF-2 | Home scroll P90 frame < 16 ms, < 1% janky | See PERFORMANCE.md |
-| PERF-3 | TTFF median < 800 ms preloaded / < 2 s cold on Wi-Fi | Emulator samples only |
+| PERF-1 | Cold start TTID < 600 ms on the physical device (release + Baseline Profile, median ≥ 10 runs) | **Met** on moto g37 power: 472.8 ms median |
+| PERF-2 | Home scroll P90 frame < 16 ms, < 1% janky | **Met** on moto g37 power: P90 8.2 ms CPU, overrun only at P99 (+0.2 ms) |
+| PERF-3 | TTFF median < 800 ms preloaded / < 2 s cold on Wi-Fi | Single device sample 475 ms (preloaded); no p50/p90 yet |
 | PERF-4 | No leaked ExoPlayer/Surface/Activity after 20 cycles (LeakCanary) | Not yet run as a 20-cycle protocol |
 | REL-1 | No crash under fault injection | Partially exercised (network loss) |
 | A11Y-1 | TalkBack labels, 48 dp targets, 200% font scale, system captions | Labels/targets implemented; font-scale not audited |

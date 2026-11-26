@@ -24,15 +24,18 @@ produced by running the command shown.
 
 | Command | Result |
 |---|---|
-| `./gradlew testDebugUnitTest test` | see final report |
-| `./gradlew verifyRoborazziDebug` | see final report |
+| `./gradlew testDebugUnitTest test` | **55 tests in 16 suites, 0 failures** |
+| `./gradlew verifyRoborazziDebug` | passed (1 golden) |
+| `./gradlew :app:lintMockDebug` | 0 errors, 4 warnings |
+| `./gradlew verifyModuleGraph` | 144 edges, 0 violations |
 | `./gradlew :app:connectedMockDebugAndroidTest` (Pixel 8 Pro emulator, API 36) | 1 test, 0 failures |
+| `./gradlew :app:connectedMockDebugAndroidTest` (**moto g37 power, Android 16**) | 1 test, 0 failures |
 
-## Manual device protocol (emulator results; physical device pending)
-| Scenario | How | Emulator result |
-|---|---|---|
-| Network loss mid-playback | `adb shell svc wifi disable; svc data disable`, seek past buffer, re-enable | WaitingForNetwork → auto-recovery ~6 s |
-| PiP | Home while playing | Pinned task, session PLAYING |
-| Process death | pause, Home, `adb shell run-as dev.streamforge kill -9 <pid>`, relaunch | Restored player at saved position |
-| Offline DRM | download Widevine title, airplane mode, play | Played offline (L3) |
-| Android 15 FGS timeout | `adb shell device_config put activity_manager data_sync_fgs_timeout_duration 60000` (+ `fgs_type_timeout`), start a large download | **Not run** |
+## Manual device protocol
+| Scenario | How | Emulator result | moto g37 power result |
+|---|---|---|---|
+| Network loss mid-playback | `adb shell svc wifi disable; svc data disable`, seek past buffer, re-enable | WaitingForNetwork → auto-recovery ~6 s | WaitingForNetwork → Playing ~4 s after Wi-Fi back |
+| PiP | Home while playing | Pinned task, session PLAYING | Pinned task, session PLAYING |
+| Process death | pause, Home, `adb shell run-as dev.streamforge kill -9 <pid>`, relaunch | Restored player at saved position | Paused at 732.9 s → restored, resumed from saved position |
+| Offline DRM | download Widevine title, airplane mode, play | Played offline (L3) | Played offline (**L1**, secure decoder), TTFF 1083 ms |
+| Android 15 FGS timeout | `adb shell device_config put activity_manager data_sync_fgs_timeout_duration 60000` (+ `fgs_type_timeout`), start a large download | **Not run** | **Not run** |

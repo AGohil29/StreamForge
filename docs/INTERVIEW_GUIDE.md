@@ -53,8 +53,8 @@ emulator: 1280×546 → 1920×818 within a minute (Stats for nerds).
 
 **9. How does DRM work?** `MediaItem.DrmConfiguration` from the entitlement API → `DrmSessionManagerProvider`
 (`M3/MediaInfrastructure.kt`): Widevine via HTTP licence callback; ClearKey via `LocalMediaDrmCallback` with keys
-from the API; offline: `OfflineLicenseHelper` → `keySetId` → `setKeySetId`. Verified: Widevine L3 online + offline,
-ClearKey. Security levels: L1 = TEE decode (HD allowed by typical policies), L3 = software (often SD-capped). Our
+from the API; offline: `OfflineLicenseHelper` → `keySetId` → `setKeySetId`. Verified: Widevine **L1** online + offline on the
+moto g37 power (`c2.mtk.avc.decoder.secure`), L3 on the emulator, ClearKey on the emulator. Security levels: L1 = TEE decode (HD allowed by typical policies), L3 = software (often SD-capped). Our
 `DRM_SECURITY_LEVEL` recovery caps to 540p.
 
 **10. How are QoE metrics calculated?** Pure fold over monotonic events: `core/analytics/.../QoeCalculator.kt`.
@@ -78,5 +78,6 @@ batching to an analytics pipeline, feature flags, staged rollouts, Baseline Prof
 `core:playback:api` is the contract; CODEOWNERS per module; module-graph check prevents coupling creep.
 
 ## Honest limitations to state up front
-Emulator-only verification so far (no physical device run), Android 17 large-screen rules untested (no API 37 image),
-TTFF/startup numbers are emulator samples, initial-bitrate seeding not implemented, procedural artwork instead of film stills.
+Device validation is on one budget phone (moto g37 power, Android 16, Widevine L1) plus the Pixel 8 Pro emulator;
+Android 17 large-screen rules untested (no API 37 image); the Android 15 FGS timeout path has not been triggered;
+initial-bitrate seeding not implemented; procedural artwork instead of film stills.

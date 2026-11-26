@@ -1,7 +1,7 @@
 # Implementation status
 
 Legend: **COMPLETE** (implemented and verified as stated) · **PARTIALLY COMPLETE** · **MOCKED** · **BLOCKED** · **NOT IMPLEMENTED**.
-"Verified" means on the Pixel 8 Pro emulator (API 36) unless stated. **No physical-device verification has been done yet.**
+"Verified" means on the Pixel 8 Pro emulator (API 36) unless stated. **Device** = moto g37 power (MediaTek MT6835, Android 16).
 
 ## Product features
 | Feature | Status | Evidence / notes |
@@ -22,19 +22,20 @@ Legend: **COMPLETE** (implemented and verified as stated) · **PARTIALLY COMPLET
 | Quality / audio / subtitle / speed selection | PARTIALLY COMPLETE | Implemented; tracks sheet opened on device; per-language switching not visually verified |
 | Seek, double-tap seek | COMPLETE | Emulator |
 | Brightness/volume gestures | NOT IMPLEMENTED | Dropped for time |
-| Buffering / error / retry / recovery | COMPLETE | Real network loss → auto recovery on emulator; `DeterministicPlaybackTest`, `PlaybackStateMachineTest` |
-| Resume / progress persistence | COMPLETE | Process-death restore verified |
-| Picture-in-Picture | COMPLETE | Auto-enter on API 36 verified; API 26–30 path not tested |
+| Buffering / error / retry / recovery | COMPLETE | Real network loss → auto recovery on emulator and device (~4 s); `DeterministicPlaybackTest`, `PlaybackStateMachineTest` |
+| Resume / progress persistence | COMPLETE | Process-death (SIGKILL) restore verified on emulator and device |
+| Picture-in-Picture | COMPLETE | Auto-enter verified on emulator and device (API 36); API 26–30 path not tested |
 | MediaSession / system controls | COMPLETE | Media key pause verified via `KEYCODE_MEDIA_PAUSE` |
 | Skip intro / next-episode countdown | PARTIALLY COMPLETE | Skip-intro button shown on device; countdown covered by `PlayerViewModelTest`; markers are mock values |
-| Preloading (Media3 PreloadManager) | COMPLETE | `preloaded=true` on device; `DeterministicPlaybackTest` |
+| Preloading (Media3 PreloadManager) | COMPLETE | `preloaded=true` on emulator and device (TTFF 475 ms on device); `DeterministicPlaybackTest` |
 | Stats for nerds | COMPLETE | Emulator screenshots |
 | Widevine online | COMPLETE | L3 on emulator via Google UAT |
-| Widevine offline licence | COMPLETE (emulator, L3) | Offline licence issued; airplane-mode playback succeeded |
+| Widevine offline licence | COMPLETE | Emulator (L3) **and device (L1)**: offline licence issued, playback with Wi-Fi + data off |
 | ClearKey | COMPLETE | Emulator; JWK conversion test |
-| Production DRM / L1 | BLOCKED | No licence server; emulator is L3; physical device not connected |
+| Widevine L1 (hardware secure decode) | COMPLETE | Device: `Widevine L1`, `c2.mtk.avc.decoder.secure` |
+| Production DRM licence server | BLOCKED | No production licence server or credentials |
 | FLAG_SECURE for DRM | COMPLETE | Black screenshots during DRM playback |
-| Downloads: start/progress/pause/resume/remove/retry | PARTIALLY COMPLETE | Start → 100% and offline play verified; pause/resume/retry UI implemented but not exercised |
+| Downloads: start/progress/pause/resume/remove/retry | PARTIALLY COMPLETE | Start → 100% and offline play verified on emulator and device; pause/resume/retry UI implemented but not exercised |
 | Downloads: Android 15 dataSync timeout | PARTIALLY COMPLETE | Implemented (`onTimeout`); not exercised (needs `device_config` override) |
 | Downloads: expiry sweep | PARTIALLY COMPLETE | Implemented; not tested with a forced clock |
 | Downloads: reboot recovery | NOT VERIFIED | Relies on Media3 + WorkManagerScheduler; not exercised |
@@ -50,6 +51,6 @@ Legend: **COMPLETE** (implemented and verified as stated) · **PARTIALLY COMPLET
 |---|---|
 | Multi-module + convention plugins + `verifyModuleGraph` | COMPLETE (143 edges, 0 violations) |
 | Baseline Profile generation | COMPLETE (generated on emulator; see PERFORMANCE.md) |
-| Macrobenchmarks | PARTIALLY COMPLETE (emulator only) |
+| Macrobenchmarks | COMPLETE (emulator + device; see PERFORMANCE.md) |
 | CI workflows | COMPLETE as files; **never executed** (requires push) |
-| Physical device validation | BLOCKED (device not connected in this session) |
+| Physical device validation | PARTIALLY COMPLETE — protocol in TESTING.md run on the moto g37 power; ClearKey, HLS titles and track switching not re-run on device |
