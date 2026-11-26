@@ -112,7 +112,7 @@ class CatalogRepositoryIntegrationTest {
     }
 
     @Test fun `search pages through the RemoteMediator and filters by maturity in Room`() = runTest {
-        val items = repo.search(SearchQuery("s"), maxMaturityRank = 4).asSnapshot { scrollTo(44) }
+        val items = repo.search(SearchQuery("s"), maxMaturityRank = 4).asSnapshot { appendScrollWhile { true } }
         assertThat(items).hasSize(45)
         assertThat(items.first().id).isEqualTo("s0")
         // Kids profile: same cache, rank filter applied in the DAO query.

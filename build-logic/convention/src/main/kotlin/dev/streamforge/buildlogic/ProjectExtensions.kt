@@ -67,6 +67,8 @@ fun Project.configureAndroidLibrary(ext: LibraryExtension) = with(ext) {
 
 /** Android modules test with JUnit 4 (Robolectric, Compose, Media3 test utils). See ENGINEERING_DECISIONS D6. */
 fun Project.addAndroidUnitTestDependencies() {
+    // Modules without tests yet must not fail `testDebugUnitTest` (Gradle 9 default).
+    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach { failOnNoDiscoveredTests.set(false) }
     dependencies.apply {
         add("testImplementation", libs.lib("junit4"))
         add("testImplementation", libs.lib("truth"))

@@ -52,7 +52,10 @@ class CertificatePinningTest {
 
     @Test fun `server key rotated without a shipped backup pin fails closed`() {
         serveWith(nextKey)
-        assertThrows(SSLPeerUnverifiedException::class.java) { call(client(currentKey)) }
+        // OkHttp may try another localhost route after the pin failure; the pin failure is then suppressed.
+        val e = assertThrows(java.io.IOException::class.java) { call(client(currentKey)) }
+        val chain = generateSequence<Throwable>(e) { it.cause }.flatMap { sequenceOf(it) + it.suppressed.asSequence() }
+        assertThat(chain.any { it is SSLPeerUnverifiedException }).isTrue()
     }
 
     @Test fun `backup pin shipped ahead of rotation keeps clients working`() {
