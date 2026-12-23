@@ -19,8 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,13 +79,22 @@ class MySpaceViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MySpaceUiState())
 }
 
+private val GridPadding = 16.dp
+
+/** Lets a row reach the screen edges inside a padded grid. `padding` does not accept negative values. */
+private fun Modifier.fullBleed(horizontal: Dp) = layout { measurable, constraints ->
+    val extra = horizontal.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = extra * 2))
+    layout(constraints.constrainWidth(placeable.width - extra * 2), placeable.height) { placeable.place(-extra, 0) }
+}
+
 @Composable
 fun MySpaceRoute(viewModel: MySpaceViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     LazyVerticalGrid(
         columns = GridCells.Adaptive(110.dp),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(GridPadding),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize().safeDrawingPadding().testTag("myspace_grid"),
@@ -109,7 +122,7 @@ fun MySpaceRoute(viewModel: MySpaceViewModel = hiltViewModel()) {
         }
         if (state.history.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                TitleRail("Recently watched", state.history, onTitleClick = { navigator.navigate(DetailsKey(it)) }, modifier = Modifier.padding(horizontal = (-16).dp))
+                TitleRail("Recently watched", state.history, onTitleClick = { navigator.navigate(DetailsKey(it)) }, modifier = Modifier.fullBleed(GridPadding).testTag("history_rail"))
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {

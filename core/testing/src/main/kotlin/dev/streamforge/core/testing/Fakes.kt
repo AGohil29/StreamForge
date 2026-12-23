@@ -104,11 +104,12 @@ class FakeWatchlistRepository : WatchlistRepository {
 class FakeProgressRepository : PlaybackProgressRepository {
     val continueWatchingItems = MutableStateFlow<List<ContinueWatchingItem>>(emptyList())
     val saved = MutableStateFlow<Map<Pair<String, String>, PlaybackProgress>>(emptyMap())
+    val historyItems = MutableStateFlow<List<TitleSummary>>(emptyList())
     override fun continueWatching(profileId: String, maxMaturityRank: Int) = continueWatchingItems.map { l -> l.filter { it.title.maturity.rank <= maxMaturityRank } }
     override fun progress(profileId: String, contentId: String) = saved.map { it[profileId to contentId] }
     override fun progressForTitle(profileId: String, titleId: String) = saved.map { m -> m.filterKeys { it.first == profileId }.values.filter { it.titleId == titleId } }
     override suspend fun saveProgress(profileId: String, progress: PlaybackProgress) {
         saved.value = saved.value + ((profileId to progress.contentId) to progress)
     }
-    override fun history(profileId: String): Flow<List<TitleSummary>> = flowOf(emptyList())
+    override fun history(profileId: String): Flow<List<TitleSummary>> = historyItems
 }
