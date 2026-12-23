@@ -43,8 +43,14 @@ class ProfilePickerViewModel @Inject constructor(private val repo: ProfileReposi
 
     fun toggleManage() = managing.update { !it }
 
-    /** Selecting a profile is observed by the app shell, which then navigates to Home. */
-    fun select(id: String) = viewModelScope.launch { repo.select(id) }
+    /**
+     * [onSelected] runs only once the choice is stored. Leaving the picker clears this ViewModel and
+     * cancels its scope, so navigating first could drop the write and strand Home without a profile.
+     */
+    fun select(id: String, onSelected: () -> Unit) = viewModelScope.launch {
+        repo.select(id)
+        onSelected()
+    }
 }
 
 data class EditProfileUiState(

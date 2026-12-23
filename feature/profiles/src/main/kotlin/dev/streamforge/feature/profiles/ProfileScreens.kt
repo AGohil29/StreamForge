@@ -76,8 +76,7 @@ fun ProfilePickerRoute(viewModel: ProfilePickerViewModel = hiltViewModel()) {
                                 if (state.isManaging) {
                                     navigator.navigate(EditProfileKey(p.id))
                                 } else {
-                                    viewModel.select(p.id)
-                                    navigator.replaceAll(HomeKey)
+                                    viewModel.select(p.id) { navigator.replaceAll(HomeKey) }
                                 }
                             }
                             .padding(8.dp)
